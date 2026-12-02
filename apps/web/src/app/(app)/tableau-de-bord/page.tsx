@@ -24,6 +24,7 @@ import {
 } from "@/components/icons";
 import { libellePatient } from "@/lib/patient-libelle";
 import { StatutModuleBadge } from "@/components/abonnements/statut-module";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 import type {
   AbonnementModule,
   Alerte,
@@ -93,19 +94,21 @@ export default async function TableauDeBordPage() {
   const [abonnementNews, abonnementEi, sessions, evolution, alertesOuvertes, hospitalises, evenements, peutTraiterEi] =
     organisation
       ? await Promise.all([
-          silencieux(apiFetchJson<AbonnementModule | null>("/abonnements/NEWS"), null),
-          silencieux(apiFetchJson<AbonnementModule | null>("/abonnements/EI"), null),
+          // Modules NEWS / EI retirés (lib/modules-actifs.ts) : leurs sources
+          // valent `null`, leurs blocs ne s'affichent donc pas.
+          NEWS_ACTIF ? silencieux(apiFetchJson<AbonnementModule | null>("/abonnements/NEWS"), null) : null,
+          EI_ACTIF ? silencieux(apiFetchJson<AbonnementModule | null>("/abonnements/EI"), null) : null,
           silencieux(apiFetchJson<SessionEvaluationResume[]>("/sessions-evaluation"), null),
           silencieux(apiFetchJson<PointEvolutionApi[]>("/sessions-evaluation/evolution"), null),
-          silencieux(apiFetchJson<Alerte[]>("/alertes?statut=OUVERTE"), null),
-          silencieux(apiFetchJson<Patient[]>("/patients?statut=HOSPITALISE"), null),
-          silencieux(apiFetchJson<EvenementIndesirable[]>("/evenements-indesirables"), null),
-          aRole(...ROLES_TRAITEMENT_EI),
+          NEWS_ACTIF ? silencieux(apiFetchJson<Alerte[]>("/alertes?statut=OUVERTE"), null) : null,
+          NEWS_ACTIF ? silencieux(apiFetchJson<Patient[]>("/patients?statut=HOSPITALISE"), null) : null,
+          EI_ACTIF ? silencieux(apiFetchJson<EvenementIndesirable[]>("/evenements-indesirables"), null) : null,
+          EI_ACTIF ? aRole(...ROLES_TRAITEMENT_EI) : false,
         ])
       : [null, null, null, null, null, null, null, false];
 
   const maintenant = new Date();
-  const peutGererAbonnements = await aRole("RESPONSABLE_COMPTE");
+  const peutGererAbonnements = ABONNEMENTS_ACTIFS && (await aRole("RESPONSABLE_COMPTE"));
 
   if (!organisation) {
     return (
@@ -325,7 +328,7 @@ export default async function TableauDeBordPage() {
           <Card className="h-full">
             <CardHeader
               titre="Modules"
-              description="Accès et abonnements"
+              description={ABONNEMENTS_ACTIFS ? "Accès et abonnements" : "Accès"}
               action={
                 peutGererAbonnements ? (
                   <Link href="/abonnements" className="text-xs font-medium text-primary hover:underline">
@@ -342,20 +345,24 @@ export default async function TableauDeBordPage() {
                 description="Grilles de conformité et scores"
                 badge={<Badge variant="primary">Gratuit</Badge>}
               />
-              <LigneModule
-                href="/news"
-                icone={IconVitals}
-                titre="Score NEWS"
-                description="Surveillance clinique au chevet du patient"
-                badge={<StatutAbonnementBadge abonnement={abonnementNews} />}
-              />
-              <LigneModule
-                href="/evenements-indesirables"
-                icone={IconShieldAlert}
-                titre="Événements indésirables"
-                description="Déclaration, qualification et actions correctives"
-                badge={<StatutAbonnementBadge abonnement={abonnementEi} />}
-              />
+              {NEWS_ACTIF && (
+                <LigneModule
+                  href="/news"
+                  icone={IconVitals}
+                  titre="Score NEWS"
+                  description="Surveillance clinique au chevet du patient"
+                  badge={<StatutAbonnementBadge abonnement={abonnementNews} />}
+                />
+              )}
+              {EI_ACTIF && (
+                <LigneModule
+                  href="/evenements-indesirables"
+                  icone={IconShieldAlert}
+                  titre="Événements indésirables"
+                  description="Déclaration, qualification et actions correctives"
+                  badge={<StatutAbonnementBadge abonnement={abonnementEi} />}
+                />
+              )}
               <LigneModule
                 href="/formations"
                 icone={IconGraduationCap}

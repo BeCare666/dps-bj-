@@ -6,6 +6,7 @@ import { ServicesTable } from "@/components/organisation/services-table";
 import type { ServiceEtablissement } from "@/lib/types";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
+import { ABONNEMENTS_ACTIFS } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -23,7 +24,11 @@ export default async function ServicesPage() {
         filAriane={[{ label: "Mon établissement", href: "/organisation" }, { label: "Services" }]}
         surtitre="Établissement"
         titre="Services"
-        description="Services de l'établissement, utilisés pour rattacher le personnel, les patients et les événements indésirables."
+        description={
+          ABONNEMENTS_ACTIFS
+            ? "Services de l'établissement, utilisés pour rattacher le personnel, les patients et les événements indésirables."
+            : "Services de l'établissement, utilisés pour rattacher le personnel."
+        }
       />
       <ServicesTable services={services} />
     </PageContainer>

@@ -15,6 +15,7 @@ import {
   IconServer,
   IconShieldAlert,
 } from "@/components/icons";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "À propos",
@@ -22,7 +23,9 @@ export const metadata: Metadata = {
     "DSP, le Dispositif de Sécurité des Patients : qui nous sommes, nos engagements et notre ancrage auprès des établissements de santé du Bénin.",
 };
 
-// Règles de fonctionnement effectivement appliquées par la plateforme.
+// Règles de fonctionnement effectivement appliquées par la plateforme. Celles
+// des modules NEWS / EI (marquées `actif`) sont masquées tant que ces modules
+// sont retirés (lib/modules-actifs.ts).
 const ENGAGEMENTS = [
   {
     icon: IconLock,
@@ -32,7 +35,9 @@ const ENGAGEMENTS = [
   {
     icon: IconServer,
     titre: "Des scores calculés, jamais saisis",
-    texte: "Les scores d'auto-évaluation et NEWS sont calculés par la plateforme elle-même, à partir des réponses et des constantes.",
+    texte: NEWS_ACTIF
+      ? "Les scores d'auto-évaluation et NEWS sont calculés par la plateforme elle-même, à partir des réponses et des constantes."
+      : "Les scores d'auto-évaluation sont calculés par la plateforme elle-même, à partir des réponses.",
   },
   {
     icon: IconArchive,
@@ -41,20 +46,23 @@ const ENGAGEMENTS = [
   },
   {
     icon: IconHistory,
+    actif: ABONNEMENTS_ACTIFS,
     titre: "Un historique intègre",
     texte: "Une mesure NEWS ou un événement indésirable enregistré ne peut pas être supprimé.",
   },
   {
     icon: IconShieldAlert,
+    actif: EI_ACTIF,
     titre: "Une traçabilité complète",
     texte: "Chaque changement de statut d'un événement indésirable est historisé : qui a agi, et à quel moment.",
   },
   {
     icon: IconBell,
+    actif: ABONNEMENTS_ACTIFS,
     titre: "Des alertes automatiques",
     texte: "Un risque NEWS moyen ou élevé, ou un événement indésirable grave, déclenche une notification sans attendre.",
   },
-];
+].filter((e) => e.actif !== false);
 
 export default function AProposPage() {
   return (
@@ -128,9 +136,9 @@ export default function AProposPage() {
               </Reveal>
               <Reveal delay={0.15}>
                 <p className="mt-4 text-base leading-7 text-text-muted">
-                  La plateforme réunit quatre outils complémentaires sur un seul espace : l&apos;auto-évaluation qualité,
-                  la surveillance clinique par score NEWS, la gestion des événements indésirables et la formation
-                  continue des équipes soignantes.
+                  {ABONNEMENTS_ACTIFS
+                    ? "La plateforme réunit quatre outils complémentaires sur un seul espace : l'auto-évaluation qualité, la surveillance clinique par score NEWS, la gestion des événements indésirables et la formation continue des équipes soignantes."
+                    : "La plateforme réunit deux outils complémentaires sur un seul espace : l'auto-évaluation qualité et la formation continue des équipes soignantes."}
                 </p>
               </Reveal>
               <Reveal delay={0.2}>
@@ -171,7 +179,11 @@ export default function AProposPage() {
 
             <div className="grid gap-px overflow-hidden rounded-[1.25rem] border border-border bg-border sm:grid-cols-2">
               {ENGAGEMENTS.map((engagement, i) => (
-                <Reveal key={engagement.titre} delay={(i % 2) * 0.1} className="bg-surface">
+                <Reveal
+                  key={engagement.titre}
+                  delay={(i % 2) * 0.1}
+                  className={`bg-surface ${ENGAGEMENTS.length % 2 === 1 && i === ENGAGEMENTS.length - 1 ? "sm:col-span-2" : ""}`}
+                >
                   <div className="group h-full p-8 transition-colors duration-500 hover:bg-primary-soft/40">
                     <div className="flex items-center justify-between">
                       <engagement.icon
@@ -214,13 +226,14 @@ export default function AProposPage() {
             </h2>
             <p className="mt-5 leading-7 text-text-muted">
               Des centres hospitaliers universitaires aux centres de santé de commune, {SITE.nom} tient compte de la
-              réalité de chaque structure : des référentiels distincts pour les EH et les ESPC, une saisie possible sur
-              mobile ou tablette au chevet du patient, un paiement en ligne par KKiaPay.
+              réalité de chaque structure : des référentiels distincts pour les EH et les ESPC,
+              {NEWS_ACTIF ? " une saisie possible sur mobile ou tablette au chevet du patient," : ""} un paiement en ligne par
+              KKiaPay.
             </p>
             <ul className="mt-8 flex flex-col gap-3">
               {[
                 "Auto-évaluation gratuite, disponible dès l'inscription",
-                "Modules NEWS et EI en essai pendant 90 jours",
+                ...(ABONNEMENTS_ACTIFS ? ["Modules NEWS et EI en essai pendant 90 jours"] : []),
                 "Formations en individuel, en groupe de 5 ou de 10",
               ].map((point) => (
                 <li key={point} className="flex items-center gap-3 text-sm text-text">

@@ -17,24 +17,30 @@ import {
   IconVitals,
 } from "@/components/icons";
 import { PHOTOS } from "@/lib/site-config";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "Accueil",
-  description:
-    "DSP outille les établissements de santé du Bénin pour l'auto-évaluation qualité, la surveillance NEWS, la déclaration des événements indésirables et la formation continue.",
+  description: ABONNEMENTS_ACTIFS
+    ? "DSP outille les établissements de santé du Bénin pour l'auto-évaluation qualité, la surveillance NEWS, la déclaration des événements indésirables et la formation continue."
+    : "DSP outille les établissements de santé du Bénin pour l'auto-évaluation qualité et la formation continue.",
 };
+
+// Modules Score NEWS et Événements indésirables retirés (lib/modules-actifs.ts) :
+// leurs contenus restent ci-dessous, marqués `module`, et ne sont pas affichés.
+function moduleVisible(m: { module?: "NEWS" | "EI" | "ABONNEMENTS" }): boolean {
+  if (m.module === "NEWS") return NEWS_ACTIF;
+  if (m.module === "EI") return EI_ACTIF;
+  if (m.module === "ABONNEMENTS") return ABONNEMENTS_ACTIFS;
+  return true;
+}
+
+const NOMBRES_EN_LETTRES: Record<number, string> = { 1: "Un", 2: "Deux", 3: "Trois", 4: "Quatre" };
 
 // Chiffres issus du fonctionnement réel de la plateforme (aucune statistique
 // d'usage inventée) : nombre de modules, référentiels, paramètres NEWS2 et
 // durée d'essai appliquée par AbonnementsService.
-const CHIFFRES = [
-  { valeur: "4", libelle: "modules réunis sur une seule plateforme" },
-  { valeur: "2", libelle: "référentiels d'auto-évaluation, EH et ESPC" },
-  { valeur: "7", libelle: "paramètres vitaux pris en compte par le score NEWS2" },
-  { valeur: "90", libelle: "jours d'essai offerts sur les modules NEWS et EI" },
-];
-
-const MODULES = [
+const TOUS_MODULES: { numero: string; icon: typeof IconChecklist; titre: string; tag: string; description: string; points: string[]; module?: "NEWS" | "EI" }[] = [
   {
     numero: "01",
     icon: IconChecklist,
@@ -50,6 +56,7 @@ const MODULES = [
   },
   {
     numero: "02",
+    module: "NEWS",
     icon: IconVitals,
     titre: "Score NEWS",
     tag: "Essai 3 mois",
@@ -63,6 +70,7 @@ const MODULES = [
   },
   {
     numero: "03",
+    module: "EI",
     icon: IconShieldAlert,
     titre: "Événements indésirables",
     tag: "Essai 3 mois",
@@ -89,6 +97,16 @@ const MODULES = [
   },
 ];
 
+// Numérotation recalculée sur les seuls modules affichés.
+const MODULES = TOUS_MODULES.filter(moduleVisible).map((m, i) => ({ ...m, numero: String(i + 1).padStart(2, "0") }));
+
+const CHIFFRES = [
+  { valeur: String(MODULES.length), libelle: "modules réunis sur une seule plateforme" },
+  { valeur: "2", libelle: "référentiels d'auto-évaluation, EH et ESPC" },
+  { valeur: "7", libelle: "paramètres vitaux pris en compte par le score NEWS2", module: "NEWS" as const },
+  { valeur: "90", libelle: "jours d'essai offerts sur les modules NEWS et EI", module: "ABONNEMENTS" as const },
+].filter(moduleVisible);
+
 const ETAPES = [
   {
     numero: "01",
@@ -98,9 +116,10 @@ const ETAPES = [
   },
   {
     numero: "02",
-    titre: "Évaluez et surveillez",
-    description:
-      "Lancez votre première auto-évaluation, suivez vos patients au chevet et déclarez les événements indésirables.",
+    titre: ABONNEMENTS_ACTIFS ? "Évaluez et surveillez" : "Évaluez",
+    description: ABONNEMENTS_ACTIFS
+      ? "Lancez votre première auto-évaluation, suivez vos patients au chevet et déclarez les événements indésirables."
+      : "Lancez votre première auto-évaluation.",
   },
   {
     numero: "03",
@@ -120,22 +139,25 @@ const PRINCIPES = [
   {
     icon: IconServer,
     titre: "Calculs fiables",
-    description:
-      "Les scores d'auto-évaluation et NEWS sont calculés par la plateforme elle-même, jamais saisis à la main.",
+    description: NEWS_ACTIF
+      ? "Les scores d'auto-évaluation et NEWS sont calculés par la plateforme elle-même, jamais saisis à la main."
+      : "Les scores d'auto-évaluation sont calculés par la plateforme elle-même, jamais saisis à la main.",
   },
   {
     icon: IconHistory,
     titre: "Historique intègre",
-    description:
-      "Une mesure NEWS ou un événement indésirable enregistré ne peut pas être supprimé, et une évaluation soumise est figée.",
+    description: ABONNEMENTS_ACTIFS
+      ? "Une mesure NEWS ou un événement indésirable enregistré ne peut pas être supprimé, et une évaluation soumise est figée."
+      : "Une évaluation soumise est figée.",
   },
   {
+    module: "EI" as const,
     icon: IconShieldAlert,
     titre: "Traçabilité complète",
     description:
       "Chaque changement de statut d'un événement indésirable est historisé : qui a agi, et à quel moment.",
   },
-];
+].filter(moduleVisible);
 
 export default function AccueilPage() {
   return (
@@ -177,8 +199,9 @@ export default function AccueilPage() {
             </h1>
 
             <p className="mt-7 max-w-xl text-lg leading-8 text-text-muted">
-              DSP réunit l&apos;auto-évaluation qualité, la surveillance clinique NEWS, la gestion des événements
-              indésirables et la formation continue des équipes, pour les hôpitaux et centres de santé du Bénin.
+              {ABONNEMENTS_ACTIFS
+                ? "DSP réunit l'auto-évaluation qualité, la surveillance clinique NEWS, la gestion des événements indésirables et la formation continue des équipes, pour les hôpitaux et centres de santé du Bénin."
+                : "DSP réunit l'auto-évaluation qualité et la formation continue des équipes, pour les hôpitaux et centres de santé du Bénin."}
             </p>
 
             <div className="mt-9 flex flex-wrap gap-3">
@@ -191,8 +214,8 @@ export default function AccueilPage() {
               </Button>
             </div>
 
-            <ul className="mt-10 grid gap-3 text-sm text-text-muted sm:grid-cols-3">
-              {["Référentiels EH et ESPC", "Échelle clinique NEWS2", "Données cloisonnées"].map((item) => (
+            <ul className={`mt-10 grid gap-3 text-sm text-text-muted ${NEWS_ACTIF ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+              {["Référentiels EH et ESPC", ...(NEWS_ACTIF ? ["Échelle clinique NEWS2"] : []), "Données cloisonnées"].map((item) => (
                 <li key={item} className="flex items-center gap-2">
                   <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
                     <IconCheck width={12} height={12} strokeWidth={2.4} />
@@ -209,7 +232,7 @@ export default function AccueilPage() {
 
       {/* Chiffres clés */}
       <section className="border-y border-border bg-bg-subtle">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 px-5 sm:px-8 lg:grid-cols-4">
+        <div className={`mx-auto grid max-w-6xl grid-cols-2 px-5 sm:px-8 ${CHIFFRES.length > 2 ? "lg:grid-cols-4" : ""}`}>
           {CHIFFRES.map((chiffre, i) => (
             <Reveal
               key={chiffre.libelle}
@@ -233,11 +256,12 @@ export default function AccueilPage() {
             <Reveal className="lg:sticky lg:top-28 lg:self-start">
               <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Les modules</span>
               <h2 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight text-text sm:text-4xl">
-                Quatre outils pour une seule exigence.
+                {NOMBRES_EN_LETTRES[MODULES.length] ?? MODULES.length} outils pour une seule exigence.
               </h2>
               <p className="mt-5 leading-7 text-text-muted">
-                Chaque module répond à un besoin concret de la sécurité des soins. Commencez par
-                l&apos;auto-évaluation, gratuite, puis activez les modules dont votre établissement a besoin.
+                {ABONNEMENTS_ACTIFS
+                  ? "Chaque module répond à un besoin concret de la sécurité des soins. Commencez par l'auto-évaluation, gratuite, puis activez les modules dont votre établissement a besoin."
+                  : "Chaque module répond à un besoin concret de la sécurité des soins. Commencez par l'auto-évaluation, gratuite."}
               </p>
               <Link
                 href="/inscription"
@@ -285,56 +309,58 @@ export default function AccueilPage() {
         </div>
       </section>
 
-      {/* Au chevet du patient */}
-      <section className="bg-bg-subtle">
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-24 sm:px-8 md:py-32 lg:grid-cols-2">
-          <Reveal effet="zoom">
-            <figure className="relative">
-              <ScrollZoomImage
-                src={PHOTOS.sageFemme.src}
-                alt={PHOTOS.sageFemme.alt}
-                sizes="(min-width: 1024px) 560px, 100vw"
-                position="60% 35%"
-                className="aspect-[4/3] w-full rounded-[1.75rem] shadow-[0_40px_80px_-45px_rgba(10,26,56,0.6)]"
-              />
-              <PhotoCredit photo={PHOTOS.sageFemme} className="bottom-3 right-3" />
-              <figcaption className="mt-4 text-xs text-text-faint">Maternité de la Lagune, Cotonou.</figcaption>
-            </figure>
-          </Reveal>
+      {/* Au chevet du patient : section du module NEWS, masquée tant qu'il est retiré. */}
+      {NEWS_ACTIF && (
+        <section className="bg-bg-subtle">
+          <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-24 sm:px-8 md:py-32 lg:grid-cols-2">
+            <Reveal effet="zoom">
+              <figure className="relative">
+                <ScrollZoomImage
+                  src={PHOTOS.sageFemme.src}
+                  alt={PHOTOS.sageFemme.alt}
+                  sizes="(min-width: 1024px) 560px, 100vw"
+                  position="60% 35%"
+                  className="aspect-[4/3] w-full rounded-[1.75rem] shadow-[0_40px_80px_-45px_rgba(10,26,56,0.6)]"
+                />
+                <PhotoCredit photo={PHOTOS.sageFemme} className="bottom-3 right-3" />
+                <figcaption className="mt-4 text-xs text-text-faint">Maternité de la Lagune, Cotonou.</figcaption>
+              </figure>
+            </Reveal>
 
-          <Reveal delay={0.1}>
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Au chevet du patient</span>
-            <h2 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight text-text sm:text-4xl">
-              Chaque signe de dégradation compte. Aucun ne doit passer inaperçu.
-            </h2>
-            <p className="mt-5 leading-7 text-text-muted">
-              Le soignant saisit les constantes du patient ; la plateforme calcule aussitôt le score NEWS2 et le niveau
-              de risque associé. La décision reste clinique, mais l&apos;information arrive au bon moment, aux bonnes
-              personnes.
-            </p>
+            <Reveal delay={0.1}>
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Au chevet du patient</span>
+              <h2 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight text-text sm:text-4xl">
+                Chaque signe de dégradation compte. Aucun ne doit passer inaperçu.
+              </h2>
+              <p className="mt-5 leading-7 text-text-muted">
+                Le soignant saisit les constantes du patient ; la plateforme calcule aussitôt le score NEWS2 et le niveau
+                de risque associé. La décision reste clinique, mais l&apos;information arrive au bon moment, aux bonnes
+                personnes.
+              </p>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-3">
-              {[
-                { niveau: "Faible", classes: "bg-success-soft text-success", texte: "Surveillance habituelle" },
-                { niveau: "Moyen", classes: "bg-warning-soft text-warning", texte: "Alerte transmise" },
-                { niveau: "Élevé", classes: "bg-danger-soft text-danger", texte: "Alerte transmise" },
-              ].map((item) => (
-                <div key={item.niveau} className="rounded-xl border border-border bg-surface p-4">
-                  <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.classes}`}>
-                    Risque {item.niveau.toLowerCase()}
-                  </span>
-                  <p className="mt-3 text-sm text-text-muted">{item.texte}</p>
-                </div>
-              ))}
-            </div>
+              <div className="mt-8 grid gap-4 sm:grid-cols-3">
+                {[
+                  { niveau: "Faible", classes: "bg-success-soft text-success", texte: "Surveillance habituelle" },
+                  { niveau: "Moyen", classes: "bg-warning-soft text-warning", texte: "Alerte transmise" },
+                  { niveau: "Élevé", classes: "bg-danger-soft text-danger", texte: "Alerte transmise" },
+                ].map((item) => (
+                  <div key={item.niveau} className="rounded-xl border border-border bg-surface p-4">
+                    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.classes}`}>
+                      Risque {item.niveau.toLowerCase()}
+                    </span>
+                    <p className="mt-3 text-sm text-text-muted">{item.texte}</p>
+                  </div>
+                ))}
+              </div>
 
-            <blockquote className="mt-8 border-l-2 border-accent pl-5 text-sm leading-6 text-text">
-              Dès qu&apos;un risque moyen ou élevé est détecté, le responsable qualité et le responsable du compte de
-              l&apos;établissement sont prévenus automatiquement, et chaque intervention est consignée.
-            </blockquote>
-          </Reveal>
-        </div>
-      </section>
+              <blockquote className="mt-8 border-l-2 border-accent pl-5 text-sm leading-6 text-text">
+                Dès qu&apos;un risque moyen ou élevé est détecté, le responsable qualité et le responsable du compte de
+                l&apos;établissement sont prévenus automatiquement, et chaque intervention est consignée.
+              </blockquote>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       {/* Établissements */}
       <section id="etablissements" className="scroll-mt-20">
@@ -356,7 +382,9 @@ export default function AccueilPage() {
                 photo: PHOTOS.cnhu,
                 lieu: "CNHU Hubert Koutoukou Maga, Cotonou",
                 titre: "Hôpitaux et centres hospitaliers",
-                texte: "Plusieurs services, des équipes nombreuses : rôles distincts, suivi des patients par service et tableau de bord consolidé.",
+                texte: NEWS_ACTIF
+                  ? "Plusieurs services, des équipes nombreuses : rôles distincts, suivi des patients par service et tableau de bord consolidé."
+                  : "Plusieurs services, des équipes nombreuses : rôles distincts et tableau de bord consolidé.",
               },
               {
                 photo: PHOTOS.centreSante,
@@ -437,7 +465,11 @@ export default function AccueilPage() {
 
             <div className="grid gap-px overflow-hidden rounded-[1.25rem] border border-border bg-border sm:grid-cols-2">
               {PRINCIPES.map((principe, i) => (
-                <Reveal key={principe.titre} delay={(i % 2) * 0.1} className="bg-surface">
+                <Reveal
+                  key={principe.titre}
+                  delay={(i % 2) * 0.1}
+                  className={`bg-surface ${PRINCIPES.length % 2 === 1 && i === PRINCIPES.length - 1 ? "sm:col-span-2" : ""}`}
+                >
                   <div className="h-full p-8">
                     <principe.icon width={24} height={24} className="text-primary" />
                     <h3 className="mt-5 font-display text-lg font-semibold text-text">{principe.titre}</h3>

@@ -1,3 +1,4 @@
+import { ModulesRequis } from "../abonnements/module-actif.guard.js";
 import {
   BadRequestException,
   Body,
@@ -43,6 +44,7 @@ const TYPES_MIME_AUTORISES = new Set([
 
 // §5 — accès soumis au statut d'abonnement EI (lecture / écriture).
 @ModuleAbonne(ModuleMetier.EI)
+@ModulesRequis("EI")
 @Controller("evenements-indesirables")
 export class EvenementsIndesirablesController {
   constructor(private readonly evenementsService: EvenementsIndesirablesService) {}

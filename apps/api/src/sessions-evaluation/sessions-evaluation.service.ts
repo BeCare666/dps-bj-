@@ -9,6 +9,7 @@ import type { DemarrerSessionDto } from "./dto/demarrer-session.dto.js";
 import type { EnregistrerReponseDto } from "./dto/enregistrer-reponse.dto.js";
 import type { EnregistrerPositionDto } from "./dto/enregistrer-position.dto.js";
 import type { EvolutionQueryDto, ListSessionsQueryDto } from "./dto/list-sessions-query.dto.js";
+import { moduleMetierActif } from "@dps/shared";
 
 const sessionAvecStructureInclude = {
   grille: { include: grilleStructureInclude },
@@ -187,7 +188,8 @@ export class SessionsEvaluationService {
   // §8.4 — exemples concrets d'écarts terrain : EI de l'établissement rattachés
   // aux critères en écart. Sans effet sur le score (RM10).
   async eiLiesAuxCriteres(organisationId: string, critereIds: string[]) {
-    if (critereIds.length === 0) return [];
+    // Module EI retiré (MODULES_METIER_ACTIFS) : aucun EI dans les résultats ni le PDF.
+    if (critereIds.length === 0 || !moduleMetierActif("EI")) return [];
     return this.prisma.evenementIndesirable.findMany({
       where: { organisationId, critereId: { in: critereIds } },
       select: {

@@ -19,15 +19,18 @@ import {
   IconDevices,
 } from "@/components/icons";
 import type { GroupeNav } from "@/components/shell/sidebar-nav";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF } from "@/lib/modules-actifs";
 
 // Phase 5 — regroupement en sections repliables (14 liens à plat en Phase
 // 0-4, jugé trop dense pour une sidebar premium, voir FRONTEND_AUDIT.md §1).
 export const GROUPES_ADMIN: GroupeNav[] = [
   { liens: [{ href: "/admin", label: "Tableau de bord", icon: IconHome, exact: true }] },
   {
-    titre: "Alertes & analyse",
+    titre: ABONNEMENTS_ACTIFS ? "Alertes & analyse" : "Analyse",
     liens: [
-      { href: "/admin/alertes", label: "Alertes", icon: IconAlertTriangle },
+      // Centre d'alertes NEWS / EI et types d'EI : masqués tant que ces modules
+      // sont retirés (lib/modules-actifs.ts).
+      ...(ABONNEMENTS_ACTIFS ? [{ href: "/admin/alertes", label: "Alertes", icon: IconAlertTriangle }] : []),
       { href: "/admin/analytics", label: "Analytics", icon: IconBarChart },
       { href: "/admin/conformite", label: "Conformité", icon: IconChecklist },
       { href: "/admin/audit", label: "Audit", icon: IconHistory },
@@ -48,7 +51,7 @@ export const GROUPES_ADMIN: GroupeNav[] = [
       { href: "/admin/formations", label: "Formations", icon: IconGraduationCap },
       { href: "/admin/sessions-formation", label: "Sessions en ligne", icon: IconCalendarClock },
       { href: "/admin/evaluations-externes", label: "Évaluations ARS / Ministère", icon: IconShieldCheck },
-      { href: "/admin/types-ei", label: "Types d'EI", icon: IconShieldAlert },
+      ...(EI_ACTIF ? [{ href: "/admin/types-ei", label: "Types d'EI", icon: IconShieldAlert }] : []),
       { href: "/admin/grilles", label: "Grilles d'auto-évaluation", icon: IconChecklist },
     ],
   },

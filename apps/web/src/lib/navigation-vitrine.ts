@@ -22,6 +22,7 @@ import {
   IconOrganisation,
 } from "@/components/icons";
 import { SITE } from "@/lib/site-config";
+import { EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 type Icone = (props: SVGProps<SVGSVGElement>) => JSX.Element;
 
@@ -45,8 +46,12 @@ export const MENUS_VITRINE: MenuVitrine[] = [
     icon: IconGrid,
     liens: [
       { href: "/plateforme/auto-evaluation", label: "Auto-évaluation qualité", icon: IconChecklist },
-      { href: "/plateforme/score-news", label: "Score NEWS", icon: IconVitals },
-      { href: "/plateforme/evenements-indesirables", label: "Événements indésirables", icon: IconShieldAlert },
+      // Score NEWS et Événements indésirables : masqués tant que ces modules sont
+      // retirés (lib/modules-actifs.ts).
+      ...(NEWS_ACTIF ? [{ href: "/plateforme/score-news", label: "Score NEWS", icon: IconVitals }] : []),
+      ...(EI_ACTIF
+        ? [{ href: "/plateforme/evenements-indesirables", label: "Événements indésirables", icon: IconShieldAlert }]
+        : []),
       { href: "/formations", label: "Formations", icon: IconGraduationCap },
     ],
   },

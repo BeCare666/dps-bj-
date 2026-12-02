@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ROLE_PERMISSIONS } from "@dps/shared";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 import { Reveal } from "@/components/motion/reveal";
 import { PageHeader } from "@/components/ui/page-header";
 import { IconCheck } from "@/components/icons";
@@ -46,6 +47,18 @@ const ACTIONS: Record<string, string> = {
   EXPORT: "Exporter",
 };
 
+// Domaines des modules retirés (lib/modules-actifs.ts) : leurs permissions
+// existent toujours dans @dps/shared mais ne sont pas présentées ici.
+const DOMAINES_MASQUES = new Set<string>([
+  ...(NEWS_ACTIF ? [] : ["NEWS"]),
+  ...(EI_ACTIF ? [] : ["EI"]),
+  ...(ABONNEMENTS_ACTIFS ? [] : ["ALERTES"]),
+]);
+
+function permissionsVisibles(role: keyof typeof ROLE_PERMISSIONS): string[] {
+  return ROLE_PERMISSIONS[role].filter((p) => !DOMAINES_MASQUES.has(decomposer(p).domaine));
+}
+
 function decomposer(permission: string): { domaine: string; action: string } {
   const i = permission.lastIndexOf("_");
   return { domaine: permission.slice(0, i), action: permission.slice(i + 1) };
@@ -54,7 +67,7 @@ function decomposer(permission: string): { domaine: string; action: string } {
 export default function AdminRolesPage() {
   const roles = Object.keys(ROLE_PERMISSIONS) as Array<keyof typeof ROLE_PERMISSIONS>;
   // Lignes : toutes les permissions attribuées à au moins un rôle, groupées par domaine.
-  const permissions = [...new Set(roles.flatMap((r) => [...ROLE_PERMISSIONS[r]]))] as string[];
+  const permissions = [...new Set(roles.flatMap((r) => permissionsVisibles(r)))];
   const parDomaine = new Map<string, string[]>();
   for (const p of permissions) {
     const { domaine } = decomposer(p);
@@ -77,8 +90,8 @@ export default function AdminRolesPage() {
           <div key={r} className="rounded-[var(--radius-lg)] border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
             <p className="text-sm font-medium text-text">{LIBELLES_ROLE[r] ?? r}</p>
             <p className="mt-1 text-xs text-text-faint">
-              <span className="font-display text-lg font-bold text-text tabular-nums">{ROLE_PERMISSIONS[r].length}</span>{" "}
-              permission{ROLE_PERMISSIONS[r].length > 1 ? "s" : ""}
+              <span className="font-display text-lg font-bold text-text tabular-nums">{permissionsVisibles(r).length}</span>{" "}
+              permission{permissionsVisibles(r).length > 1 ? "s" : ""}
             </p>
           </div>
         ))}

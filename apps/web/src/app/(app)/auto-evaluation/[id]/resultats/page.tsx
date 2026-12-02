@@ -10,6 +10,7 @@ import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { IconAlertTriangle, IconCheckCircle, IconChecklist } from "@/components/icons";
 import type { ResultatScore, SessionEvaluation } from "@/lib/types";
+import { EI_ACTIF } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "Résultats de l'auto-évaluation",
@@ -124,7 +125,8 @@ export default async function ResultatsPage({ params }: { params: Promise<{ id: 
                     </p>
                     <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-md)] border border-border">
                       {criteres.map((critere) => {
-                        const exemples = (resultats.eiLies ?? []).filter((ei) => ei.critereId === critere.critereId);
+                        // EI liés : masqués tant que le module EI est retiré (lib/modules-actifs.ts).
+                        const exemples = EI_ACTIF ? (resultats.eiLies ?? []).filter((ei) => ei.critereId === critere.critereId) : [];
                         return (
                           <li key={critere.critereId} className="flex flex-col gap-2 px-4 py-3 text-sm">
                             <div className="flex gap-3">

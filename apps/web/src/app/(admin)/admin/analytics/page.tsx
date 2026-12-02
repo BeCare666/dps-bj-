@@ -8,6 +8,7 @@ import { IconChecklist, IconGraduationCap, IconOrganisation, IconShieldAlert, Ic
 import type { ActivitePlateforme, AnalyticsPlateforme } from "@/lib/types";
 import { ActiviteChart } from "@/components/admin/activite-chart";
 import { formaterDate } from "@/lib/format";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "Administration · Analytics",
@@ -48,9 +49,13 @@ export default async function AdminAnalyticsPage({
     <div>
       <Reveal>
         <PageHeader
-          surtitre="Alertes & analyse"
+          surtitre={ABONNEMENTS_ACTIFS ? "Alertes & analyse" : "Analyse"}
           titre="Analytics"
-          description="Indicateurs de la plateforme calculés en temps réel. Seules des données agrégées sont présentées (établissements, rôles, statuts), sans aucune information sur les patients ni sur le contenu des événements."
+          description={
+            ABONNEMENTS_ACTIFS
+              ? "Indicateurs de la plateforme calculés en temps réel. Seules des données agrégées sont présentées (établissements, rôles, statuts), sans aucune information sur les patients ni sur le contenu des événements."
+              : "Indicateurs de la plateforme calculés en temps réel. Seules des données agrégées sont présentées (établissements, rôles, statuts)."
+          }
         />
       </Reveal>
 
@@ -77,14 +82,16 @@ export default async function AdminAnalyticsPage({
                 </form>
               }
             />
-            <div className="mb-4 grid gap-3 sm:grid-cols-5">
-              {[
-                ["Établissements inscrits", activite.totaux.etablissementsInscrits],
-                ["Évaluations soumises", activite.totaux.evaluationsSoumises],
-                ["Alertes NEWS", activite.totaux.alertesNews],
-                ["EI déclarés", activite.totaux.evenementsIndesirables],
-                ["Réservations", activite.totaux.reservations],
-              ].map(([label, valeur]) => (
+            <div className={`mb-4 grid gap-3 ${ABONNEMENTS_ACTIFS ? "sm:grid-cols-5" : "sm:grid-cols-3"}`}>
+              {(
+                [
+                  ["Établissements inscrits", activite.totaux.etablissementsInscrits],
+                  ["Évaluations soumises", activite.totaux.evaluationsSoumises],
+                  ...(NEWS_ACTIF ? [["Alertes NEWS", activite.totaux.alertesNews]] : []),
+                  ...(EI_ACTIF ? [["EI déclarés", activite.totaux.evenementsIndesirables]] : []),
+                  ["Réservations", activite.totaux.reservations],
+                ] as [string, number][]
+              ).map(([label, valeur]) => (
                 <div key={label} className="rounded-[var(--radius-md)] border border-border px-3 py-2">
                   <p className="text-xs text-text-muted">{label}</p>
                   <p className="font-display text-lg font-bold tabular-nums">{valeur}</p>
@@ -93,7 +100,7 @@ export default async function AdminAnalyticsPage({
             </div>
             <ActiviteChart activite={activite} />
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {(["NEWS", "EI"] as const).map((m) => (
+              {(["NEWS", "EI"] as const).filter((m) => (m === "NEWS" ? NEWS_ACTIF : EI_ACTIF)).map((m) => (
                 <div key={m} className="text-sm">
                   <p className="font-medium text-text">Établissements par statut · {m === "NEWS" ? "Score NEWS" : "Événements indésirables"}</p>
                   <p className="text-text-muted">
@@ -112,7 +119,7 @@ export default async function AdminAnalyticsPage({
         <p className="text-sm text-text-muted">Analytics indisponibles pour l&apos;instant.</p>
       ) : (
         <>
-          <Reveal delay={0.05} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Reveal delay={0.05} className={`grid gap-4 sm:grid-cols-2 ${EI_ACTIF ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
             <StatCard
               label="Établissements actifs"
               valeur={`${a.etablissements.actifs} / ${a.etablissements.total}`}
@@ -133,17 +140,19 @@ export default async function AdminAnalyticsPage({
               icone={IconGraduationCap}
               ton="accent"
             />
-            <StatCard
-              label="Taux de clôture des EI"
-              valeur={`${a.evenementsIndesirables.tauxClotureePct}%`}
-              sousTexte={
-                a.evenementsIndesirables.delaiMoyenClotureJours !== null
-                  ? `délai moyen ${a.evenementsIndesirables.delaiMoyenClotureJours} j · ${a.evenementsIndesirables.total} au total`
-                  : "aucune clôture pour l'instant"
-              }
-              icone={IconShieldAlert}
-              ton="warning"
-            />
+            {EI_ACTIF && (
+              <StatCard
+                label="Taux de clôture des EI"
+                valeur={`${a.evenementsIndesirables.tauxClotureePct}%`}
+                sousTexte={
+                  a.evenementsIndesirables.delaiMoyenClotureJours !== null
+                    ? `délai moyen ${a.evenementsIndesirables.delaiMoyenClotureJours} j · ${a.evenementsIndesirables.total} au total`
+                    : "aucune clôture pour l'instant"
+                }
+                icone={IconShieldAlert}
+                ton="warning"
+              />
+            )}
           </Reveal>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
@@ -192,30 +201,34 @@ export default async function AdminAnalyticsPage({
                 />
               </Card>
             </Reveal>
-            <Reveal delay={0.25}>
-              <Card className="h-full">
-                <CardHeader titre="Événements indésirables par gravité" />
-                <Repartition
-                  vide="Aucun événement pour l'instant."
-                  elements={Object.entries(a.evenementsIndesirables.parGravite)
-                    .sort((x, y) => y[1] - x[1])
-                    .map(([libelle, n]) => ({ cle: libelle, label: libelle, valeur: n, ton: "warning" as const }))}
-                />
-              </Card>
-            </Reveal>
-            <Reveal delay={0.3}>
-              <Card className="h-full">
-                <CardHeader titre="Mesures NEWS par niveau de risque" />
-                <Repartition
-                  vide="Aucune mesure NEWS pour l'instant."
-                  elements={lignes(
-                    a.mesuresNewsParNiveau,
-                    { ELEVE: "Élevé", MOYEN: "Moyen", BAS: "Bas" },
-                    { ELEVE: "danger", MOYEN: "warning", BAS: "success" },
-                  )}
-                />
-              </Card>
-            </Reveal>
+            {EI_ACTIF && (
+              <Reveal delay={0.25}>
+                <Card className="h-full">
+                  <CardHeader titre="Événements indésirables par gravité" />
+                  <Repartition
+                    vide="Aucun événement pour l'instant."
+                    elements={Object.entries(a.evenementsIndesirables.parGravite)
+                      .sort((x, y) => y[1] - x[1])
+                      .map(([libelle, n]) => ({ cle: libelle, label: libelle, valeur: n, ton: "warning" as const }))}
+                  />
+                </Card>
+              </Reveal>
+            )}
+            {NEWS_ACTIF && (
+              <Reveal delay={0.3}>
+                <Card className="h-full">
+                  <CardHeader titre="Mesures NEWS par niveau de risque" />
+                  <Repartition
+                    vide="Aucune mesure NEWS pour l'instant."
+                    elements={lignes(
+                      a.mesuresNewsParNiveau,
+                      { ELEVE: "Élevé", MOYEN: "Moyen", BAS: "Bas" },
+                      { ELEVE: "danger", MOYEN: "warning", BAS: "success" },
+                    )}
+                  />
+                </Card>
+              </Reveal>
+            )}
             <Reveal delay={0.35}>
               <Card className="h-full">
                 <CardHeader

@@ -11,6 +11,7 @@ import { IconBan, IconCheckCircle, IconPencil, IconPlus } from "@/components/ico
 import { useActionConfirmee } from "@/components/admin/use-action-confirmee";
 import { basculerServiceAction, creerServiceAction, modifierServiceAction } from "@/lib/equipe-actions";
 import type { EtatAction, ServiceEtablissement } from "@/lib/types";
+import { ABONNEMENTS_ACTIFS } from "@/lib/modules-actifs";
 
 const ETAT_INITIAL: EtatAction = {};
 
@@ -108,8 +109,9 @@ export function ServicesTable({ services }: { services: ServiceEtablissement[] }
                 onSelect: () =>
                   lancer(() => basculerServiceAction(s.id, true), "Service désactivé.", {
                     titre: "Désactiver ce service ?",
-                    description:
-                      "Il ne sera plus proposé dans les formulaires. Les patients, événements et utilisateurs déjà rattachés sont conservés.",
+                    description: ABONNEMENTS_ACTIFS
+                      ? "Il ne sera plus proposé dans les formulaires. Les patients, événements et utilisateurs déjà rattachés sont conservés."
+                      : "Il ne sera plus proposé dans les formulaires. Les utilisateurs déjà rattachés sont conservés.",
                     confirmLabel: "Désactiver",
                   }),
               }

@@ -11,7 +11,8 @@ export const SITE = {
   pays: "République du Bénin",
   emailContact: "contact@dps.bj",
   // Date de dernière mise à jour des documents légaux (CGU, confidentialité).
-  majDocumentsLegaux: "17 novembre 2026",
+  // 02/12/2026 : retrait des modules Score NEWS et Événements indésirables.
+  majDocumentsLegaux: "2 décembre 2026",
 } as const;
 
 // Éditeur du site, affiché dans les mentions légales. Informations fournies par

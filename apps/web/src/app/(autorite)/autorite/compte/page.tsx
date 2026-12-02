@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ressortAutorite } from "@/components/autorite/elements";
 import type { AutoriteSanitaire, UtilisateurProfil } from "@/lib/types";
+import { ABONNEMENTS_ACTIFS } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "Mon autorité",
@@ -59,7 +60,11 @@ export default async function CompteAutoritePage() {
               ? "Vous validez les rapports reçus ; votre première consultation d'un rapport enregistre sa date de réception."
               : "La validation des rapports est faite par la zone sanitaire destinataire ; vous les consultez."}
           </li>
-          <li>Aucune autre donnée des établissements (auto-évaluation, NEWS, événements indésirables, formations) n&apos;est accessible depuis cet espace.</li>
+          <li>
+            {ABONNEMENTS_ACTIFS
+              ? "Aucune autre donnée des établissements (auto-évaluation, NEWS, événements indésirables, formations) n'est accessible depuis cet espace."
+              : "Aucune autre donnée des établissements (auto-évaluation, formations) n'est accessible depuis cet espace."}
+          </li>
         </ul>
       </Card>
     </>

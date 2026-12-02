@@ -5,21 +5,26 @@ import { PhotoCredit } from "@/components/marketing/photo-credit";
 import { BandeauPhoto, CompteurAnime, TexteRevele } from "@/components/marketing/a-propos-animations";
 import { AppelAction, EnTetePage, Parcours, TitreSection } from "@/components/marketing/page-vitrine";
 import { IconChecklist, IconGraduationCap, IconShieldAlert, IconVitals } from "@/components/icons";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "Notre mission",
-  description:
-    "La mission de DSP : donner à chaque établissement de santé du Bénin les outils pour évaluer, surveiller, apprendre et former.",
+  description: ABONNEMENTS_ACTIFS
+    ? "La mission de DSP : donner à chaque établissement de santé du Bénin les outils pour évaluer, surveiller, apprendre et former."
+    : "La mission de DSP : donner à chaque établissement de santé du Bénin les outils pour évaluer et former.",
 };
+
+// Contenus des modules NEWS / EI (marqués `actif`) masqués tant que ces modules
+// sont retirés (lib/modules-actifs.ts).
 
 // Valeurs issues du fonctionnement réel de la plateforme (mêmes chiffres que
 // la page d'accueil), aucune statistique d'usage inventée.
 const CHIFFRES = [
-  { valeur: 4, libelle: "modules réunis sur une seule plateforme" },
+  { valeur: 2 + Number(NEWS_ACTIF) + Number(EI_ACTIF), libelle: "modules réunis sur une seule plateforme" },
   { valeur: 2, libelle: "référentiels d'auto-évaluation, EH et ESPC" },
-  { valeur: 7, libelle: "paramètres vitaux pris en compte par le score NEWS2" },
-  { valeur: 90, libelle: "jours d'essai offerts sur les modules NEWS et EI" },
-];
+  { actif: NEWS_ACTIF, valeur: 7, libelle: "paramètres vitaux pris en compte par le score NEWS2" },
+  { actif: ABONNEMENTS_ACTIFS, valeur: 90, libelle: "jours d'essai offerts sur les modules NEWS et EI" },
+].filter((c) => c.actif !== false);
 
 const DEMARCHE = [
   {
@@ -32,6 +37,7 @@ const DEMARCHE = [
     lien: "Auto-évaluation qualité",
   },
   {
+    actif: NEWS_ACTIF,
     icon: IconVitals,
     surTitre: "Surveiller",
     titre: "Repérer tôt la dégradation",
@@ -41,6 +47,7 @@ const DEMARCHE = [
     lien: "Score NEWS",
   },
   {
+    actif: EI_ACTIF,
     icon: IconShieldAlert,
     surTitre: "Apprendre",
     titre: "Tirer les leçons de chaque incident",
@@ -57,7 +64,7 @@ const DEMARCHE = [
     href: "/formations",
     lien: "Formations",
   },
-];
+].filter((d) => d.actif !== false);
 
 export default function NotreMissionPage() {
   return (
@@ -81,7 +88,11 @@ export default function NotreMissionPage() {
           </Reveal>
           <TexteRevele
             className="mt-6 max-w-5xl font-display text-[1.9rem] font-semibold leading-[1.2] tracking-tight text-text sm:text-5xl"
-            texte="Donner à chaque établissement de santé du Bénin les outils pour évaluer ses pratiques, surveiller ses patients, apprendre de chaque incident et former ses équipes."
+            texte={
+              ABONNEMENTS_ACTIFS
+                ? "Donner à chaque établissement de santé du Bénin les outils pour évaluer ses pratiques, surveiller ses patients, apprendre de chaque incident et former ses équipes."
+                : "Donner à chaque établissement de santé du Bénin les outils pour évaluer ses pratiques et former ses équipes."
+            }
           />
         </div>
       </section>
@@ -92,7 +103,7 @@ export default function NotreMissionPage() {
           aria-hidden="true"
           className="pointer-events-none absolute -left-40 top-0 h-80 w-[40rem] rounded-full bg-primary/30 blur-3xl"
         />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-2 px-5 sm:px-8 lg:grid-cols-4">
+        <div className={`relative mx-auto grid max-w-6xl grid-cols-2 px-5 sm:px-8 ${CHIFFRES.length > 2 ? "lg:grid-cols-4" : ""}`}>
           {CHIFFRES.map((chiffre, i) => (
             <Reveal
               key={chiffre.libelle}
@@ -117,28 +128,34 @@ export default function NotreMissionPage() {
             <TitreSection
               surTitre="Notre démarche"
               titre="Une boucle d'amélioration continue."
-              description="Évaluer, surveiller, apprendre, former : quatre gestes qui se nourrissent les uns les autres. Un événement indésirable peut même être rattaché au critère d'auto-évaluation qu'il concerne."
+              description={
+                ABONNEMENTS_ACTIFS
+                  ? "Évaluer, surveiller, apprendre, former : quatre gestes qui se nourrissent les uns les autres. Un événement indésirable peut même être rattaché au critère d'auto-évaluation qu'il concerne."
+                  : "Évaluer, former : deux gestes qui se nourrissent l'un l'autre."
+              }
             />
           </div>
           <Parcours etapes={DEMARCHE} />
         </div>
       </section>
 
-      {/* Au chevet */}
-      <BandeauPhoto
-        image={PHOTOS.sageFemme.src}
-        alt={PHOTOS.sageFemme.alt}
-        position="60% 35%"
-        credit={<PhotoCredit photo={PHOTOS.sageFemme} className="bottom-4 right-4" />}
-      >
-        <Reveal>
-          <span className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">Au chevet du patient</span>
-        </Reveal>
-        <TexteRevele
-          className="mt-6 font-display text-[1.8rem] font-semibold leading-[1.25] tracking-tight text-white sm:text-5xl"
-          texte="La décision reste clinique, mais l'information arrive au bon moment, aux bonnes personnes."
-        />
-      </BandeauPhoto>
+      {/* Au chevet : bandeau du module NEWS, masqué tant qu'il est retiré. */}
+      {NEWS_ACTIF && (
+        <BandeauPhoto
+          image={PHOTOS.sageFemme.src}
+          alt={PHOTOS.sageFemme.alt}
+          position="60% 35%"
+          credit={<PhotoCredit photo={PHOTOS.sageFemme} className="bottom-4 right-4" />}
+        >
+          <Reveal>
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">Au chevet du patient</span>
+          </Reveal>
+          <TexteRevele
+            className="mt-6 font-display text-[1.8rem] font-semibold leading-[1.25] tracking-tight text-white sm:text-5xl"
+            texte="La décision reste clinique, mais l'information arrive au bon moment, aux bonnes personnes."
+          />
+        </BandeauPhoto>
+      )}
 
       <AppelAction
         titre="Engagez votre établissement dans la sécurité des soins."

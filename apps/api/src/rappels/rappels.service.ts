@@ -5,6 +5,7 @@ import { ParametresService } from "../parametres/parametres.service.js";
 import { MailerService } from "../notifications/mailer.service.js";
 import { NotificationsInternesService } from "../notifications-internes/notifications-internes.service.js";
 import { RoleUtilisateur, StatutAbonnement, StatutReservation } from "../generated/prisma/enums.js";
+import { abonnementsActifs } from "@dps/shared";
 
 const JOUR_MS = 86_400_000;
 const LIBELLES_MODULE: Record<string, string> = { NEWS: "Score NEWS", EI: "Événements indésirables" };
@@ -33,6 +34,9 @@ export class RappelsService {
   }
 
   async rappelerFinsEssai(): Promise<number> {
+    // Modules NEWS et EI retirés de la plateforme (MODULES_METIER_ACTIFS) : pas
+    // de rappel de fin d'essai pour un module que l'établissement ne voit pas.
+    if (!abonnementsActifs()) return 0;
     const delai = await this.parametres.obtenirValeurEntiere("delai_rappel_essai_jours", 7);
     const maintenant = new Date();
     const echeances = await this.prisma.abonnementModule.findMany({

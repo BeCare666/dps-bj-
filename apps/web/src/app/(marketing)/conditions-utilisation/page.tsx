@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, type SectionLegale } from "@/components/marketing/legal-page";
 import { PHOTOS, SITE } from "@/lib/site-config";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "Conditions générales d'utilisation",
@@ -11,7 +12,12 @@ export const metadata: Metadata = {
 
 const CREDITS = [
   { photo: PHOTOS.medecin, usage: "Page d'accueil, ouverture" },
-  { photo: PHOTOS.sageFemme, usage: "Page d'accueil, section « Au chevet du patient »" },
+  // Section « Au chevet du patient » masquée avec le module NEWS (lib/modules-actifs.ts) :
+  // la photo reste utilisée en bandeau de la page Formations.
+  {
+    photo: PHOTOS.sageFemme,
+    usage: NEWS_ACTIF ? "Page d'accueil, section « Au chevet du patient »" : "Page Formations, bandeau d'ouverture",
+  },
   { photo: PHOTOS.cnhu, usage: "Page d'accueil, section « Pour qui »" },
   { photo: PHOTOS.centreSante, usage: "Page d'accueil, section « Pour qui »" },
 ];
@@ -88,14 +94,19 @@ const SECTIONS: SectionLegale[] = [
             <strong>Responsable du compte</strong> : administration du compte de l&apos;Établissement et accès à
             l&apos;ensemble de ses modules.
           </li>
+          {/* Textes selon les modules actifs (lib/modules-actifs.ts) : NEWS et EI retirés. */}
           <li>
-            <strong>Responsable qualité</strong> : conduite des auto-évaluations, qualification et traitement des
-            événements indésirables, suivi des alertes.
+            <strong>Responsable qualité</strong> :{" "}
+            {ABONNEMENTS_ACTIFS
+              ? "conduite des auto-évaluations, qualification et traitement des événements indésirables, suivi des alertes."
+              : "conduite des auto-évaluations."}
           </li>
-          <li>
-            <strong>Personnel soignant</strong> : suivi des patients et saisie des mesures NEWS, déclaration des
-            événements indésirables.
-          </li>
+          {ABONNEMENTS_ACTIFS && (
+            <li>
+              <strong>Personnel soignant</strong> : suivi des patients et saisie des mesures NEWS, déclaration des
+              événements indésirables.
+            </li>
+          )}
           <li>
             <strong>Gestionnaire de formation</strong> : suivi du catalogue et des réservations de formations.
           </li>
@@ -109,20 +120,24 @@ const SECTIONS: SectionLegale[] = [
     titre: "Description des services",
     contenu: (
       <>
-        <p>La Plateforme propose quatre modules :</p>
+        <p>La Plateforme propose {ABONNEMENTS_ACTIFS ? "quatre" : "deux"} modules :</p>
         <ul>
           <li>
             <strong>Auto-évaluation qualité</strong> : évaluation de l&apos;Établissement selon la grille
             correspondant à son type, avec calcul automatique du score.
           </li>
-          <li>
-            <strong>Score NEWS</strong> : suivi des patients hospitalisés, calcul du score NEWS2 à partir de sept
-            paramètres vitaux et alerte automatique en cas de risque moyen ou élevé.
-          </li>
-          <li>
-            <strong>Événements indésirables</strong> : déclaration, qualification, analyse des causes, plan
-            d&apos;actions correctives et suivi jusqu&apos;à la clôture.
-          </li>
+          {NEWS_ACTIF && (
+            <li>
+              <strong>Score NEWS</strong> : suivi des patients hospitalisés, calcul du score NEWS2 à partir de sept
+              paramètres vitaux et alerte automatique en cas de risque moyen ou élevé.
+            </li>
+          )}
+          {EI_ACTIF && (
+            <li>
+              <strong>Événements indésirables</strong> : déclaration, qualification, analyse des causes, plan
+              d&apos;actions correctives et suivi jusqu&apos;à la clôture.
+            </li>
+          )}
           <li>
             <strong>Formations</strong> : catalogue de formations à la sécurité des patients, réservation et
             paiement en ligne.
@@ -138,11 +153,13 @@ const SECTIONS: SectionLegale[] = [
       <>
         <ul>
           <li>Le module d&apos;auto-évaluation est gratuit.</li>
-          <li>
-            Les modules Score NEWS et Événements indésirables bénéficient d&apos;une période d&apos;essai gratuite de
-            90 jours, ouverte à la première utilisation de chaque module. À son terme, la poursuite de
-            l&apos;utilisation est soumise à la souscription d&apos;un abonnement.
-          </li>
+          {ABONNEMENTS_ACTIFS && (
+            <li>
+              Les modules Score NEWS et Événements indésirables bénéficient d&apos;une période d&apos;essai gratuite de
+              90 jours, ouverte à la première utilisation de chaque module. À son terme, la poursuite de
+              l&apos;utilisation est soumise à la souscription d&apos;un abonnement.
+            </li>
+          )}
           <li>
             Les formations sont payantes par personne, selon la taille du groupe réservé (de 1 à 5 personnes, de 6
             à 10 personnes, plus de 10 personnes). Le tarif appliqué est celui affiché au moment de la réservation ; il n&apos;est plus modifié
@@ -185,11 +202,13 @@ const SECTIONS: SectionLegale[] = [
     titre: "Nature des outils : une aide, pas une décision",
     contenu: (
       <>
-        <p>
-          Le score NEWS et les alertes qui en découlent constituent une aide à la surveillance clinique. Ils ne
-          remplacent en aucun cas le jugement du professionnel de santé, qui reste seul responsable des décisions de
-          prise en charge.
-        </p>
+        {NEWS_ACTIF && (
+          <p>
+            Le score NEWS et les alertes qui en découlent constituent une aide à la surveillance clinique. Ils ne
+            remplacent en aucun cas le jugement du professionnel de santé, qui reste seul responsable des décisions de
+            prise en charge.
+          </p>
+        )}
         <p>
           Les résultats de l&apos;auto-évaluation sont un outil de pilotage interne de la qualité. Ils ne valent ni
           certification, ni accréditation, ni inspection officielle de l&apos;Établissement.
@@ -204,11 +223,9 @@ const SECTIONS: SectionLegale[] = [
       <>
         <p>Pour garantir la fiabilité des informations de sécurité des soins :</p>
         <ul>
-          <li>
-            une mesure NEWS ou un événement indésirable enregistré ne peut pas être supprimé ;
-          </li>
+          {ABONNEMENTS_ACTIFS && <li>une mesure NEWS ou un événement indésirable enregistré ne peut pas être supprimé ;</li>}
           <li>une auto-évaluation soumise est définitivement figée, avec la version de la grille utilisée ;</li>
-          <li>chaque changement de statut d&apos;un événement indésirable est historisé (auteur et date) ;</li>
+          {EI_ACTIF && <li>chaque changement de statut d&apos;un événement indésirable est historisé (auteur et date) ;</li>}
           <li>les scores sont calculés par la Plateforme, jamais saisis manuellement.</li>
         </ul>
       </>
@@ -291,7 +308,7 @@ const SECTIONS: SectionLegale[] = [
     titre: "Données personnelles",
     contenu: (
       <p>
-        Le traitement des données personnelles, y compris des données de santé, est décrit dans la{" "}
+        Le traitement des données personnelles{ABONNEMENTS_ACTIFS ? ", y compris des données de santé," : ""} est décrit dans la{" "}
         <Link href="/politique-confidentialite">politique de confidentialité</Link>, qui fait partie intégrante des
         présentes CGU.
       </p>

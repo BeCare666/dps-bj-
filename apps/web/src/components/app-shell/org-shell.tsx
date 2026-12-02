@@ -5,6 +5,7 @@ import { AppShell } from "@/components/shell/app-shell";
 import { groupesOrganisation, GROUPES_INDIVIDUEL } from "@/components/app-shell/org-sidebar";
 import type { RoleUtilisateur } from "@dps/shared";
 import { AlertsBell, type AlerteResume } from "@/components/app-shell/alerts-bell";
+import { ABONNEMENTS_ACTIFS } from "@/lib/modules-actifs";
 import { ProfileMenu } from "@/components/admin/profile-menu";
 import { NotificationsBell } from "@/components/admin/notifications-bell";
 import type { NotificationInterne, UtilisateurProfil } from "@/lib/types";
@@ -45,7 +46,8 @@ export function OrgShell({
               {organisationNom}
             </span>
           )}
-          {!estIndividuel && <AlertsBell alertes={alertes} />}
+          {/* Cloche des alertes NEWS / EI : masquée tant que ces modules sont retirés. */}
+          {!estIndividuel && ABONNEMENTS_ACTIFS && <AlertsBell alertes={alertes} />}
           <NotificationsBell notificationsInitiales={notificationsInitiales} nombreNonLuesInitial={nombreNonLuesInitial} />
           <ProfileMenu
             profil={profil}

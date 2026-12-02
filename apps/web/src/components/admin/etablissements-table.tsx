@@ -9,6 +9,7 @@ import { basculerOrganisationAction } from "@/lib/admin-actions";
 import { useActionConfirmee } from "./use-action-confirmee";
 import type { Organisation } from "@/lib/types";
 import { StatutModuleBadge } from "@/components/abonnements/statut-module";
+import { ABONNEMENTS_ACTIFS } from "@/lib/modules-actifs";
 
 const LIBELLES_TYPE: Record<Organisation["type"], string> = {
   EH: "Établissement hospitalier (EH)",
@@ -51,7 +52,8 @@ export function EtablissementsTable({ organisations }: { organisations: Organisa
       valeurTri: (o) => o.type,
       valeurExport: (o) => LIBELLES_TYPE[o.type],
     },
-    {
+    // Colonne masquée tant que les modules NEWS et EI sont retirés (lib/modules-actifs.ts).
+    ...(ABONNEMENTS_ACTIFS ? [{
       // §12.1 — statut de chacun des modules payants de l'établissement.
       cle: "modules",
       entete: "Modules (NEWS · EI)",
@@ -69,7 +71,7 @@ export function EtablissementsTable({ organisations }: { organisations: Organisa
         (["NEWS", "EI"] as const)
           .map((m) => `${m}: ${o.abonnementsModule?.find((a) => a.module === m)?.statut ?? "NON_DEMARRE"}`)
           .join(" · "),
-    },
+    } satisfies ColonneTable<Organisation>] : []),
     {
       cle: "ifu",
       entete: "IFU",

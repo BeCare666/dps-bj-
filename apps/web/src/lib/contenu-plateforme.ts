@@ -21,6 +21,7 @@ import {
   IconVitals,
 } from "@/components/icons";
 import { PHOTOS } from "@/lib/site-config";
+import { EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 type Icone = (props: SVGProps<SVGSVGElement>) => JSX.Element;
 type Photo = (typeof PHOTOS)[keyof typeof PHOTOS];
@@ -41,7 +42,7 @@ export interface ContenuModule {
 
 // Contenu des pages « Plateforme » : uniquement des fonctionnalités réellement
 // livrées (voir ROADMAP.md, sections 6 à 8). Aucun chiffre d'usage inventé.
-export const MODULES_PLATEFORME: ContenuModule[] = [
+const TOUS_MODULES_PLATEFORME: ContenuModule[] = [
   {
     slug: "auto-evaluation",
     titre: "Auto-évaluation qualité",
@@ -281,3 +282,13 @@ export const MODULES_PLATEFORME: ContenuModule[] = [
     acces: "Essai gratuit de 90 jours, puis abonnement.",
   },
 ];
+
+// Pages publiées : les contenus Score NEWS et Événements indésirables restent
+// ci-dessus mais ne sont pas publiés tant que ces modules sont retirés
+// (lib/modules-actifs.ts). Leurs pages répondent alors 404.
+const SLUGS_MASQUES = new Set<string>([
+  ...(NEWS_ACTIF ? [] : ["score-news"]),
+  ...(EI_ACTIF ? [] : ["evenements-indesirables"]),
+]);
+
+export const MODULES_PLATEFORME: ContenuModule[] = TOUS_MODULES_PLATEFORME.filter((m) => !SLUGS_MASQUES.has(m.slug));

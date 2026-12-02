@@ -6,6 +6,7 @@ import { aRole, obtenirSession } from "@/lib/session";
 import type { Alerte, EvenementIndesirable, NotificationInterne, Organisation, UtilisateurProfil } from "@/lib/types";
 import type { AlerteResume } from "@/components/app-shell/alerts-bell";
 import { libellePatient } from "@/lib/patient-libelle";
+import { EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 function versAlertesNews(alertes: Alerte[]): AlerteResume[] {
   return alertes.map((a) => ({
@@ -45,11 +46,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   ]);
   const estIndividuel = organisation === null;
 
+  // Modules NEWS / EI retirés (lib/modules-actifs.ts) : pas d'appel à leurs routes.
   const [alertesNews, evenementsEi] = estIndividuel
     ? [[], []]
     : await Promise.all([
-        silencieux(apiFetchJson<Alerte[]>("/alertes?statut=OUVERTE"), []),
-        silencieux(apiFetchJson<EvenementIndesirable[]>("/evenements-indesirables?critique=true"), []),
+        NEWS_ACTIF ? silencieux(apiFetchJson<Alerte[]>("/alertes?statut=OUVERTE"), []) : Promise.resolve([]),
+        EI_ACTIF
+          ? silencieux(apiFetchJson<EvenementIndesirable[]>("/evenements-indesirables?critique=true"), [])
+          : Promise.resolve([]),
       ]);
 
   const alertes = [...versAlertesNews(alertesNews), ...versAlertesEi(evenementsEi)].sort(

@@ -3,12 +3,14 @@
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AXE, COULEURS, STYLE_INFOBULLE } from "@/lib/chart-theme";
 import type { ActivitePlateforme } from "@/lib/types";
+import { EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 const SERIES: { cle: keyof ActivitePlateforme["series"]; label: string; couleur: string }[] = [
   { cle: "etablissementsInscrits", label: "Établissements inscrits", couleur: COULEURS.navy },
   { cle: "evaluationsSoumises", label: "Évaluations soumises", couleur: COULEURS.primary },
-  { cle: "alertesNews", label: "Alertes NEWS", couleur: COULEURS.danger },
-  { cle: "evenementsIndesirables", label: "EI déclarés", couleur: COULEURS.warning },
+  // Séries NEWS / EI masquées tant que ces modules sont retirés (lib/modules-actifs.ts).
+  ...(NEWS_ACTIF ? [{ cle: "alertesNews" as const, label: "Alertes NEWS", couleur: COULEURS.danger }] : []),
+  ...(EI_ACTIF ? [{ cle: "evenementsIndesirables" as const, label: "EI déclarés", couleur: COULEURS.warning }] : []),
   { cle: "reservations", label: "Réservations", couleur: COULEURS.success },
 ];
 

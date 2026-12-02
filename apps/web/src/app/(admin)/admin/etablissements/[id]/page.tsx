@@ -11,6 +11,7 @@ import { ToggleOrganisationButton } from "@/components/admin/toggle-organisation
 import { UtilisateursTable } from "@/components/admin/utilisateurs-table";
 import { AuditTable } from "@/components/admin/audit-table";
 import { AbonnementsEtablissement } from "@/components/admin/abonnements-etablissement";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 import { LIBELLES_STATUT_EI } from "@/components/ei/badges";
 import { StatutReservationBadge } from "@/components/reservations/badges";
 import { IconCalendar, IconShieldAlert, IconUsers, IconVitals } from "@/components/icons";
@@ -69,7 +70,8 @@ export default async function EtablissementDetailPage({ params }: { params: Prom
           </ul>
         ),
     },
-    {
+    // Onglet masqué tant que les modules NEWS et EI sont retirés (lib/modules-actifs.ts).
+    ABONNEMENTS_ACTIFS && {
       // §12.1 / §12.3 — alertes cliniques et EI agrégés, jamais au niveau patient.
       id: "alertes-ei",
       label: "Alertes & EI",
@@ -152,7 +154,7 @@ export default async function EtablissementDetailPage({ params }: { params: Prom
       compteur: activite.length,
       content: <AuditTable entrees={activite} idTable="admin-etablissement-audit" synchroniserUrl={false} />,
     },
-  ].filter((o): o is NonNullable<typeof o> => Boolean(o));
+  ].filter((o): o is Exclude<typeof o, null | false> => Boolean(o));
 
   return (
     <div>
@@ -171,24 +173,31 @@ export default async function EtablissementDetailPage({ params }: { params: Prom
         />
       </Reveal>
 
-      <Reveal delay={0.05} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Reveal
+        delay={0.05}
+        className={`grid gap-4 sm:grid-cols-2 ${NEWS_ACTIF && EI_ACTIF ? "xl:grid-cols-4" : NEWS_ACTIF || EI_ACTIF ? "xl:grid-cols-3" : ""}`}
+      >
         <StatCard label="Utilisateurs" valeur={`${organisation._count.utilisateurs}`} icone={IconUsers} ton="info" />
-        <StatCard label="Patients (NEWS)" valeur={`${organisation._count.patients}`} icone={IconVitals} />
-        <StatCard
-          label="Événements indésirables"
-          valeur={`${organisation._count.evenementsIndesirables}`}
-          icone={IconShieldAlert}
-          ton="warning"
-        />
+        {NEWS_ACTIF && <StatCard label="Patients (NEWS)" valeur={`${organisation._count.patients}`} icone={IconVitals} />}
+        {EI_ACTIF && (
+          <StatCard
+            label="Événements indésirables"
+            valeur={`${organisation._count.evenementsIndesirables}`}
+            icone={IconShieldAlert}
+            ton="warning"
+          />
+        )}
         <StatCard label="Réservations" valeur={`${organisation._count.reservations}`} icone={IconCalendar} ton="accent" />
       </Reveal>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Reveal delay={0.1} className="flex flex-col gap-6 xl:order-2">
-          <Card>
-            <CardHeader titre="Modules et abonnements" description="Statut par module, actions manuelles (§12.1)" />
-            <AbonnementsEtablissement organisationId={organisation.id} abonnements={organisation.abonnementsModule ?? []} />
-          </Card>
+          {ABONNEMENTS_ACTIFS && (
+            <Card>
+              <CardHeader titre="Modules et abonnements" description="Statut par module, actions manuelles (§12.1)" />
+              <AbonnementsEtablissement organisationId={organisation.id} abonnements={organisation.abonnementsModule ?? []} />
+            </Card>
+          )}
           <Card>
             <CardHeader titre="Coordonnées" />
             <ListeProprietes

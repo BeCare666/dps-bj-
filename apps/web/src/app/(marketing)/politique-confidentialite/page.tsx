@@ -2,12 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, type SectionLegale } from "@/components/marketing/legal-page";
 import { SITE } from "@/lib/site-config";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité",
-  description:
-    "Comment DSP collecte, protège et traite les données personnelles et les données de santé des établissements, de leurs équipes et de leurs patients.",
+  description: ABONNEMENTS_ACTIFS
+    ? "Comment DSP collecte, protège et traite les données personnelles et les données de santé des établissements, de leurs équipes et de leurs patients."
+    : "Comment DSP collecte, protège et traite les données personnelles des établissements et de leurs équipes.",
 };
+
+// Retrait des modules Score NEWS et Événements indésirables (lib/modules-actifs.ts) :
+// les mentions qui les concernent restent ci-dessous et ne s'affichent que s'ils
+// sont actifs.
 
 const DONNEES = [
   {
@@ -19,10 +25,12 @@ const DONNEES = [
     detail: "Nom, type (EH ou ESPC), numéro IFU, adresse, téléphone et email de contact.",
   },
   {
+    actif: NEWS_ACTIF,
     categorie: "Patients (module NEWS)",
     detail: "Nom, prénom, date de naissance, sexe, numéro de dossier, dates d'admission et de sortie, service, constantes vitales mesurées, score NEWS, alertes et interventions associées.",
   },
   {
+    actif: EI_ACTIF,
     categorie: "Événements indésirables",
     detail: "Description de l'événement, type, service, gravité, causes, actions correctives, historique des statuts et pièces jointes éventuelles.",
   },
@@ -42,15 +50,31 @@ const DONNEES = [
     categorie: "Données techniques",
     detail: "Sessions de connexion actives et journal des actions sensibles (connexions, déconnexions, actions d'administration).",
   },
-];
+].filter((d) => d.actif !== false);
 
 const PRESTATAIRES = [
   { nom: "TiDB Cloud", role: "Hébergement de la base de données", lieu: "Centre de données AWS de Francfort (Allemagne)" },
-  { nom: "Cloudinary", role: "Stockage des pièces jointes des événements indésirables", lieu: "Hors du Bénin" },
-  { nom: "Brevo", role: "Envoi des emails transactionnels (confirmation, alertes, réinitialisation)", lieu: "Union européenne" },
+  {
+    nom: "Cloudinary",
+    role: EI_ACTIF
+      ? "Stockage des pièces jointes des événements indésirables"
+      : "Stockage des images des formations et des documents justificatifs des évaluations ARS / Ministère",
+    lieu: "Hors du Bénin",
+  },
+  {
+    nom: "Brevo",
+    role: ABONNEMENTS_ACTIFS
+      ? "Envoi des emails transactionnels (confirmation, alertes, réinitialisation)"
+      : "Envoi des emails transactionnels (confirmation, réinitialisation)",
+    lieu: "Union européenne",
+  },
   { nom: "Vercel", role: "Hébergement du site web", lieu: "Hors du Bénin" },
   { nom: "Render", role: "Hébergement du serveur applicatif (API)", lieu: "Hors du Bénin" },
-  { nom: "KKiaPay", role: "Traitement des paiements (formations et abonnements)", lieu: "Bénin" },
+  {
+    nom: "KKiaPay",
+    role: ABONNEMENTS_ACTIFS ? "Traitement des paiements (formations et abonnements)" : "Traitement des paiements (formations)",
+    lieu: "Bénin",
+  },
   {
     nom: "Direction Générale des Impôts (DGI)",
     role: "Vérification du numéro IFU d'un établissement lors de l'inscription",
@@ -68,12 +92,14 @@ const SECTIONS: SectionLegale[] = [
           <strong>Pour les données des comptes</strong> (utilisateurs, établissements, réservations), {SITE.nom} est
           responsable du traitement.
         </p>
-        <p>
-          <strong>Pour les données relatives aux patients et aux événements indésirables</strong>, chaque
-          établissement de santé reste responsable du traitement des informations qu&apos;il saisit. {SITE.nom}{" "}
-          agit alors comme prestataire technique : la plateforme héberge et traite ces données uniquement pour le
-          compte de l&apos;établissement et selon ses instructions.
-        </p>
+        {ABONNEMENTS_ACTIFS && (
+          <p>
+            <strong>Pour les données relatives aux patients et aux événements indésirables</strong>, chaque
+            établissement de santé reste responsable du traitement des informations qu&apos;il saisit. {SITE.nom}{" "}
+            agit alors comme prestataire technique : la plateforme héberge et traite ces données uniquement pour le
+            compte de l&apos;établissement et selon ses instructions.
+          </p>
+        )}
       </>
     ),
   },
@@ -126,16 +152,25 @@ const SECTIONS: SectionLegale[] = [
       <ul>
         <li>créer et sécuriser les comptes, authentifier les utilisateurs ;</li>
         <li>permettre l&apos;auto-évaluation qualité et le calcul des scores ;</li>
-        <li>assurer la surveillance clinique des patients et déclencher les alertes NEWS ;</li>
-        <li>déclarer, analyser et suivre les événements indésirables ;</li>
-        <li>gérer les réservations, paiements et factures des formations, ainsi que les abonnements ;</li>
+        {NEWS_ACTIF && <li>assurer la surveillance clinique des patients et déclencher les alertes NEWS ;</li>}
+        {EI_ACTIF && <li>déclarer, analyser et suivre les événements indésirables ;</li>}
+        <li>
+          {ABONNEMENTS_ACTIFS
+            ? "gérer les réservations, paiements et factures des formations, ainsi que les abonnements ;"
+            : "gérer les réservations, paiements et factures des formations ;"}
+        </li>
         <li>transmettre les rapports statistiques des établissements aux autorités sanitaires compétentes ;</li>
-        <li>envoyer les notifications liées au service (confirmation d&apos;email, alertes, dates de formation) ;</li>
+        <li>
+          {ABONNEMENTS_ACTIFS
+            ? "envoyer les notifications liées au service (confirmation d'email, alertes, dates de formation) ;"
+            : "envoyer les notifications liées au service (confirmation d'email, dates de formation) ;"}
+        </li>
         <li>assurer la sécurité de la plateforme et la traçabilité des actions sensibles.</li>
       </ul>
     ),
   },
-  {
+  // Section propre aux données des patients et des événements indésirables.
+  ...(ABONNEMENTS_ACTIFS ? [{
     id: "donnees-sante",
     titre: "Données de santé",
     contenu: (
@@ -158,7 +193,7 @@ const SECTIONS: SectionLegale[] = [
         </ul>
       </>
     ),
-  },
+  }] : []),
   {
     id: "destinataires",
     titre: "Destinataires et prestataires",
@@ -197,8 +232,8 @@ const SECTIONS: SectionLegale[] = [
           transmis aux autorités sanitaires de son ressort : la zone sanitaire voit les rapports de sa zone et de son
           département, la direction départementale ceux de son département, le niveau national l&apos;ensemble. Seule
           la zone sanitaire valide les rapports. Un brouillon n&apos;est visible par aucune autorité, et les autorités
-          n&apos;ont pas accès aux autres données des établissements (patients, événements indésirables,
-          auto-évaluations).
+          n&apos;ont pas accès aux autres données des établissements (
+          {ABONNEMENTS_ACTIFS ? "patients, événements indésirables, auto-évaluations" : "auto-évaluations"}).
         </p>
       </>
     ),
@@ -223,15 +258,21 @@ const SECTIONS: SectionLegale[] = [
     titre: "Durée de conservation",
     contenu: (
       <>
-        <p>
-          Les données des comptes sont conservées tant que le compte est actif. Les données de santé sont conservées
-          pendant la durée d&apos;utilisation du service par l&apos;établissement, dans le respect des durées de
-          conservation applicables aux dossiers de soins.
-        </p>
-        <p>
-          Pour garantir l&apos;intégrité du suivi des soins, la sortie d&apos;un patient clôture sa fiche sans effacer
-          son historique, et une mesure NEWS ou un événement indésirable ne peut pas être supprimé individuellement.
-        </p>
+        {ABONNEMENTS_ACTIFS ? (
+          <>
+            <p>
+              Les données des comptes sont conservées tant que le compte est actif. Les données de santé sont conservées
+              pendant la durée d&apos;utilisation du service par l&apos;établissement, dans le respect des durées de
+              conservation applicables aux dossiers de soins.
+            </p>
+            <p>
+              Pour garantir l&apos;intégrité du suivi des soins, la sortie d&apos;un patient clôture sa fiche sans effacer
+              son historique, et une mesure NEWS ou un événement indésirable ne peut pas être supprimé individuellement.
+            </p>
+          </>
+        ) : (
+          <p>Les données des comptes sont conservées tant que le compte est actif.</p>
+        )}
       </>
     ),
   },
@@ -246,9 +287,9 @@ const SECTIONS: SectionLegale[] = [
           informations depuis votre espace (coordonnées de l&apos;établissement, sessions actives).
         </p>
         <p>
-          Pour exercer vos droits, écrivez à <a href={`mailto:${SITE.emailContact}`}>{SITE.emailContact}</a>. Les
-          demandes concernant les données d&apos;un patient doivent être adressées à l&apos;établissement de santé
-          qui l&apos;a pris en charge, responsable de ces données.
+          Pour exercer vos droits, écrivez à <a href={`mailto:${SITE.emailContact}`}>{SITE.emailContact}</a>.
+          {ABONNEMENTS_ACTIFS &&
+            " Les demandes concernant les données d'un patient doivent être adressées à l'établissement de santé qui l'a pris en charge, responsable de ces données."}
         </p>
         <p>Vous pouvez également introduire une réclamation auprès de l&apos;APDP.</p>
       </>
@@ -322,7 +363,7 @@ export default function PolitiqueConfidentialitePage() {
       titre="Politique de confidentialité"
       introduction={
         <p>
-          {SITE.nom} traite des données personnelles et des données de santé. Cette politique explique, sans jargon,
+          {SITE.nom} traite des données personnelles{ABONNEMENTS_ACTIFS ? " et des données de santé" : ""}. Cette politique explique, sans jargon,
           quelles données sont collectées, pourquoi, où elles sont hébergées, comment elles sont protégées et
           comment exercer vos droits.
         </p>

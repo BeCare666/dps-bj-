@@ -1,3 +1,4 @@
+import { ModulesRequis } from "../abonnements/module-actif.guard.js";
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query } from "@nestjs/common";
 import { NiveauxGraviteService } from "./niveaux-gravite.service.js";
 import { CreerNiveauGraviteDto, ModifierNiveauGraviteDto } from "./dto/niveau-gravite.dto.js";
@@ -6,6 +7,7 @@ import { RoleUtilisateur } from "../generated/prisma/enums.js";
 
 // §12.4 — échelle de gravité des EI : lecture par tout utilisateur connecté
 // (formulaires de déclaration et de qualification), écriture par l'admin.
+@ModulesRequis("EI")
 @Controller("niveaux-gravite-ei")
 export class NiveauxGraviteController {
   constructor(private readonly niveaux: NiveauxGraviteService) {}

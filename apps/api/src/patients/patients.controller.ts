@@ -1,3 +1,4 @@
+import { ModulesRequis } from "../abonnements/module-actif.guard.js";
 import { Body, Controller, Get, Param, Patch, Post, Query } from "@nestjs/common";
 import { PatientsService } from "./patients.service.js";
 import { CreatePatientDto } from "./dto/create-patient.dto.js";
@@ -15,6 +16,7 @@ import type { JwtAccessPayload } from "../auth/types/jwt-payload.type.js";
 @Roles(RoleUtilisateur.PERSONNEL_SOIGNANT, RoleUtilisateur.RESP_QUALITE, RoleUtilisateur.RESPONSABLE_COMPTE)
 // §5 — accès soumis au statut d'abonnement NEWS (lecture / écriture).
 @ModuleAbonne(ModuleMetier.NEWS)
+@ModulesRequis("NEWS")
 @Controller("patients")
 export class PatientsController {
   constructor(

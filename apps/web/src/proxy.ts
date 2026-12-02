@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { cheminMasque } from "@/lib/modules-actifs";
 
 // Garde des routes + rafraîchissement silencieux de la session.
 //
@@ -119,6 +120,12 @@ function appliquerCookies(res: NextResponse, jetons: Jetons | null, effacer: boo
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Modules NEWS / EI retirés (lib/modules-actifs.ts) : leurs pages existent
+  // toujours dans le code mais répondent 404, comme une page inconnue.
+  if (cheminMasque(pathname)) {
+    return NextResponse.rewrite(new URL("/_module-indisponible", request.url));
+  }
   const accessToken = request.cookies.get("access_token")?.value;
   const refreshToken = request.cookies.get("refresh_token")?.value;
 

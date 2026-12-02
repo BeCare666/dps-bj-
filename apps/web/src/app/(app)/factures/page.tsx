@@ -5,6 +5,7 @@ import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import type { Facture } from "@/lib/types";
+import { ABONNEMENTS_ACTIFS } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "Factures",
@@ -20,7 +21,11 @@ export default async function FacturesPage() {
       <PageHeader
         surtitre="Compte"
         titre="Factures"
-        description="Une facture est émise automatiquement pour chaque paiement (abonnement ou réservation de formation)."
+        description={
+          ABONNEMENTS_ACTIFS
+            ? "Une facture est émise automatiquement pour chaque paiement (abonnement ou réservation de formation)."
+            : "Une facture est émise automatiquement pour chaque paiement de réservation de formation."
+        }
       />
       <Card>
         {factures.length === 0 ? (

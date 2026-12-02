@@ -3,6 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
 import { BandeauCookies } from "@/components/legal/bandeau-cookies";
 import "./globals.css";
+import { ABONNEMENTS_ACTIFS } from "@/lib/modules-actifs";
 
 const body = Inter({
   variable: "--font-body",
@@ -24,23 +25,25 @@ export const metadata: Metadata = {
     default: "DSP · Dispositif de Sécurité des Patients",
     template: "%s · DSP",
   },
-  description:
-    "Plateforme de sécurité des patients pour les établissements de santé au Bénin : auto-évaluation, surveillance NEWS, événements indésirables et formations.",
+  // Textes selon les modules actifs (lib/modules-actifs.ts) : NEWS et EI retirés.
+  description: ABONNEMENTS_ACTIFS
+    ? "Plateforme de sécurité des patients pour les établissements de santé au Bénin : auto-évaluation, surveillance NEWS, événements indésirables et formations."
+    : "Plateforme de sécurité des patients pour les établissements de santé au Bénin : auto-évaluation et formations.",
   keywords: [
     "sécurité des patients",
     "qualité des soins",
     "santé Bénin",
     "auto-évaluation hospitalière",
-    "score NEWS",
-    "événements indésirables",
+    ...(ABONNEMENTS_ACTIFS ? ["score NEWS", "événements indésirables"] : []),
   ],
   openGraph: {
     type: "website",
     locale: "fr_FR",
     siteName: "DSP",
     title: "DSP · Dispositif de Sécurité des Patients",
-    description:
-      "Auto-évaluation, surveillance NEWS, événements indésirables et formations pour les établissements de santé au Bénin.",
+    description: ABONNEMENTS_ACTIFS
+      ? "Auto-évaluation, surveillance NEWS, événements indésirables et formations pour les établissements de santé au Bénin."
+      : "Auto-évaluation et formations pour les établissements de santé au Bénin.",
   },
   robots: {
     index: true,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ComponentType, SVGProps } from "react";
 import Link from "next/link";
 import { apiFetchJson, silencieux } from "@/lib/api-server";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF } from "@/lib/modules-actifs";
 import { Reveal } from "@/components/motion/reveal";
 import { formaterFcfa, formaterIlYa } from "@/lib/format";
 import { COULEURS } from "@/lib/chart-theme";
@@ -74,10 +75,14 @@ export default async function AdminAccueilPage() {
   const [profil, analytics, alertes, reservations, audit] = await Promise.all([
     silencieux(apiFetchJson<UtilisateurProfil>("/auth/me/profil"), null),
     silencieux(apiFetchJson<AnalyticsPlateforme>("/analytics"), null),
-    silencieux(
-      apiFetchJson<{ lignes: LigneAlertePlateforme[]; totalNews: number; totalEi: number }>("/alertes-plateforme"),
-      null,
-    ),
+    // Alertes NEWS / EI : modules retirés (lib/modules-actifs.ts), source à `null`,
+    // la carte « Alertes ouvertes » et les éléments à traiter correspondants disparaissent.
+    ABONNEMENTS_ACTIFS
+      ? silencieux(
+          apiFetchJson<{ lignes: LigneAlertePlateforme[]; totalNews: number; totalEi: number }>("/alertes-plateforme"),
+          null,
+        )
+      : null,
     silencieux(apiFetchJson<Reservation[]>("/reservations"), null),
     silencieux(apiFetchJson<JournalAuditEntry[]>("/audit"), null),
   ]);
@@ -262,9 +267,10 @@ export default async function AdminAccueilPage() {
         </Reveal>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      {/* Sans la carte EI (module retiré, lib/modules-actifs.ts), deux cartes côte à côte. */}
+      <div className={`mt-6 grid gap-6 lg:grid-cols-2 ${EI_ACTIF ? "xl:grid-cols-3" : ""}`}>
         {reservations && (
-          <Reveal delay={0.2} className="lg:col-span-2 xl:col-span-1">
+          <Reveal delay={0.2} className={EI_ACTIF ? "lg:col-span-2 xl:col-span-1" : ""}>
             <Card className="h-full">
               <CardHeader titre="Réservations par statut" description="Toutes formations confondues" />
               <ReservationsParStatutChart donnees={parStatut} />
@@ -287,7 +293,7 @@ export default async function AdminAccueilPage() {
             </Card>
           </Reveal>
         )}
-        {analytics && (
+        {analytics && EI_ACTIF && (
           <Reveal delay={0.3}>
             <Card className="h-full">
               <CardHeader

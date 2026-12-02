@@ -11,6 +11,7 @@ import {
   IconUsers,
   IconVitals,
 } from "@/components/icons";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
   title: "Comment ça marche",
@@ -27,9 +28,11 @@ const ETAPES = [
   },
   {
     icon: IconChecklist,
-    titre: "Évaluez et surveillez",
-    texte:
-      "Lancez votre première auto-évaluation, suivez vos patients au chevet et déclarez les événements indésirables.",
+    // Textes selon les modules actifs (lib/modules-actifs.ts) : NEWS et EI retirés.
+    titre: ABONNEMENTS_ACTIFS ? "Évaluez et surveillez" : "Évaluez",
+    texte: ABONNEMENTS_ACTIFS
+      ? "Lancez votre première auto-évaluation, suivez vos patients au chevet et déclarez les événements indésirables."
+      : "Lancez votre première auto-évaluation.",
   },
   {
     icon: IconBarChart,
@@ -43,25 +46,32 @@ const PROFILS = [
   {
     icon: IconUsers,
     titre: "Responsable du compte",
-    texte: "Inscrit l'établissement et en reste le référent. Accède à l'ensemble des modules et reçoit les alertes NEWS.",
+    texte: NEWS_ACTIF
+      ? "Inscrit l'établissement et en reste le référent. Accède à l'ensemble des modules et reçoit les alertes NEWS."
+      : "Inscrit l'établissement et en reste le référent. Accède à l'ensemble des modules.",
   },
   {
     icon: IconShieldCheck,
     titre: "Responsable qualité",
-    texte: "Conduit les auto-évaluations, qualifie et traite les événements indésirables, reçoit les alertes NEWS.",
+    texte: ABONNEMENTS_ACTIFS
+      ? "Conduit les auto-évaluations, qualifie et traite les événements indésirables, reçoit les alertes NEWS."
+      : "Conduit les auto-évaluations.",
   },
   {
+    // Profil propre aux modules NEWS / EI : masqué tant qu'ils sont retirés.
+    actif: ABONNEMENTS_ACTIFS,
     icon: IconVitals,
     titre: "Personnel soignant",
     texte: "Saisit les constantes au chevet, suit les patients hospitalisés et déclare les événements indésirables.",
   },
-];
+].filter((p) => p.actif !== false);
 
 // Conditions d'accès appliquées par la plateforme.
 const ACCES = [
   { icon: IconChecklist, module: "Auto-évaluation qualité", condition: "Gratuit", detail: "Disponible dès l'inscription." },
-  { icon: IconVitals, module: "Score NEWS", condition: "Essai 3 mois", detail: "90 jours offerts, puis abonnement." },
+  { actif: NEWS_ACTIF, icon: IconVitals, module: "Score NEWS", condition: "Essai 3 mois", detail: "90 jours offerts, puis abonnement." },
   {
+    actif: EI_ACTIF,
     icon: IconShieldAlert,
     module: "Événements indésirables",
     condition: "Essai 3 mois",
@@ -73,7 +83,7 @@ const ACCES = [
     condition: "À l'unité",
     detail: "Individuel, groupe de 5 ou de 10. Paiement par KKiaPay, facture émise automatiquement, date communiquée sous 48 heures.",
   },
-];
+].filter((l) => l.actif !== false);
 
 export default function CommentCaMarchePage() {
   return (
@@ -132,7 +142,11 @@ export default function CommentCaMarchePage() {
           <TitreSection
             surTitre="Accès"
             titre="Commencez gratuitement, activez selon vos besoins."
-            description="L'auto-évaluation est gratuite ; les autres modules s'activent quand votre établissement en a besoin."
+            description={
+              ABONNEMENTS_ACTIFS
+                ? "L'auto-évaluation est gratuite ; les autres modules s'activent quand votre établissement en a besoin."
+                : "L'auto-évaluation est gratuite."
+            }
           />
           <div className="mt-14 overflow-hidden rounded-[1.25rem] border border-border bg-surface">
             {ACCES.map((ligne, i) => (

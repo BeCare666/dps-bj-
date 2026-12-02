@@ -16,6 +16,7 @@ import {
 } from "@/components/icons";
 import type { GroupeNav, LienNav } from "@/components/shell/sidebar-nav";
 import type { RoleUtilisateur } from "@dps/shared";
+import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 // Sidebar côté organisation. « Paramètres » pointe vers la page de sécurité du
 // compte (/mes-sessions, sessions actives) : c'est aujourd'hui le seul réglage
@@ -57,10 +58,13 @@ export function groupesOrganisation(roles: readonly RoleUtilisateur[]): GroupeNa
   if (a("RESPONSABLE_COMPTE", "RESP_QUALITE")) {
     liensQualite.push({ href: "/auto-evaluation", label: "Auto-évaluation", icon: IconChecklist });
   }
-  if (a("RESPONSABLE_COMPTE", "RESP_QUALITE", "PERSONNEL_SOIGNANT")) {
+  // NEWS et EI : masqués tant que leur module est retiré (lib/modules-actifs.ts).
+  if (NEWS_ACTIF && a("RESPONSABLE_COMPTE", "RESP_QUALITE", "PERSONNEL_SOIGNANT")) {
     liensQualite.push({ href: "/news", label: "NEWS", icon: IconVitals });
   }
-  liensQualite.push({ href: "/evenements-indesirables", label: "Événements indésirables", icon: IconShieldAlert });
+  if (EI_ACTIF) {
+    liensQualite.push({ href: "/evenements-indesirables", label: "Événements indésirables", icon: IconShieldAlert });
+  }
   const qualiteSoins: GroupeNav = { titre: "Qualité & soins", liens: liensQualite };
 
   // Module Formation d'un établissement : responsable du compte et gestionnaire
@@ -69,7 +73,8 @@ export function groupesOrganisation(roles: readonly RoleUtilisateur[]): GroupeNa
     ? GROUPE_FORMATIONS
     : { titre: "Formations", liens: [GROUPE_FORMATIONS.liens[0]] };
 
-  const groupes: GroupeNav[] = [GROUPE_TABLEAU_DE_BORD, qualiteSoins, formations];
+  // Sans NEWS ni EI, le groupe peut être vide (personnel soignant) : non affiché.
+  const groupes: GroupeNav[] = [GROUPE_TABLEAU_DE_BORD, ...(liensQualite.length > 0 ? [qualiteSoins] : []), formations];
   if (a("RESPONSABLE_COMPTE")) {
     groupes.push({
       titre: "Établissement",
@@ -77,7 +82,7 @@ export function groupesOrganisation(roles: readonly RoleUtilisateur[]): GroupeNa
         { href: "/organisation", label: "Mon établissement", icon: IconOrganisation, exact: true },
         { href: "/organisation/equipe", label: "Équipe", icon: IconUsers },
         { href: "/organisation/services", label: "Services", icon: IconHospital },
-        { href: "/abonnements", label: "Abonnements", icon: IconKey },
+        ...(ABONNEMENTS_ACTIFS ? [{ href: "/abonnements", label: "Abonnements", icon: IconKey }] : []),
         // Rapports statistiques transmis aux autorités sanitaires.
         { href: "/rapports-statistiques", label: "Rapports statistiques", icon: IconBarChart },
       ],

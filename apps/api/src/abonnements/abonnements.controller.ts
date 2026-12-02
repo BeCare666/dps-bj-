@@ -1,3 +1,4 @@
+import { ModulesRequis } from "./module-actif.guard.js";
 import { Body, Controller, ForbiddenException, Get, HttpCode, HttpStatus, Param, ParseEnumPipe, Post } from "@nestjs/common";
 import { AbonnementsService } from "./abonnements.service.js";
 import { DureeJoursDto, DureeJoursOptionnelleDto, VerifierPaiementAbonnementDto } from "./dto/abonnement.dto.js";
@@ -11,6 +12,7 @@ function exigerOrganisation(user: JwtAccessPayload): string {
   return user.organisationId;
 }
 
+@ModulesRequis("NEWS", "EI")
 @Controller("abonnements")
 export class AbonnementsController {
   constructor(private readonly abonnementsService: AbonnementsService) {}
