@@ -12,6 +12,8 @@ import {
 } from "@/lib/auth-actions";
 import { LIBELLES_CIVILITE, LIBELLES_TYPE_STRUCTURE } from "@/lib/libelles-comptes";
 import { DEPARTEMENTS } from "@dps/shared";
+import { CartesCategorieArs, ModaleCategorieArs } from "@/components/categorie-ars/choix-categorie-ars";
+import type { TypeEtablissement } from "@/lib/types";
 
 const ETAT_INITIAL: EtatFormulaire = {};
 
@@ -39,8 +41,13 @@ function messageIfu(etat: EtatIfu): { texte: string; classe: string } | null {
 }
 
 // §4.1 — informations enregistrées lors de l'inscription du compte Organisation.
-export function RegisterOrganisationForm() {
+// La catégorie ARS (EH / ESPC) est demandée dans une fenêtre dès l'arrivée,
+// sauf si elle est déjà fournie (lien « Inscrire un EH / ESPC » de la vitrine).
+export function RegisterOrganisationForm({ categorieInitiale = null }: { categorieInitiale?: TypeEtablissement | null }) {
   const [etat, action] = useActionState(inscrireOrganisationAction, ETAT_INITIAL);
+  const [categorie, setCategorie] = useState<TypeEtablissement | null>(categorieInitiale);
+  const [modaleOuverte, setModaleOuverte] = useState(categorieInitiale === null);
+  const [categorieManquante, setCategorieManquante] = useState(false);
   const [ifu, setIfu] = useState("");
   const [nom, setNom] = useState("");
   const [etatIfu, setEtatIfu] = useState<EtatIfu>(null);
@@ -66,7 +73,45 @@ export function RegisterOrganisationForm() {
   const message = messageIfu(etatIfu);
 
   return (
-    <form action={action} className="flex flex-col gap-5">
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (categorie) return;
+        e.preventDefault();
+        setCategorieManquante(true);
+        setModaleOuverte(true);
+      }}
+      className="flex flex-col gap-5"
+    >
+      <ModaleCategorieArs
+        open={modaleOuverte}
+        onClose={() => setModaleOuverte(false)}
+        valeur={categorie}
+        onChoisir={(type) => {
+          setCategorie(type);
+          setCategorieManquante(false);
+          setModaleOuverte(false);
+        }}
+        description="Elle détermine la grille d'auto-évaluation et les formations proposées à votre établissement."
+      />
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-text-faint">Catégorie ARS</legend>
+        <input type="hidden" name="organisationType" value={categorie ?? ""} />
+        <CartesCategorieArs
+          valeur={categorie}
+          onChoisir={(type) => {
+            setCategorie(type);
+            setCategorieManquante(false);
+          }}
+        />
+        {categorieManquante && (
+          <p role="alert" className="text-xs text-danger">
+            Choisissez la catégorie ARS de votre établissement : EH ou ESPC.
+          </p>
+        )}
+      </fieldset>
+
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-text-faint">Établissement</legend>
         <div className="flex flex-col gap-1.5">
@@ -96,22 +141,16 @@ export function RegisterOrganisationForm() {
           onChange={(e) => setNom(e.target.value)}
         />
         <Field label="Raison sociale" name="organisationRaisonSociale" required minLength={2} />
-        <div className="grid grid-cols-2 gap-4">
-          <SelectField label="Type d'établissement" name="organisationTypeStructure" defaultValue="" required>
-            <option value="" disabled>
-              Sélectionner…
+        <SelectField label="Type d'établissement" name="organisationTypeStructure" defaultValue="" required>
+          <option value="" disabled>
+            Sélectionner…
+          </option>
+          {Object.entries(LIBELLES_TYPE_STRUCTURE).map(([valeur, label]) => (
+            <option key={valeur} value={valeur}>
+              {label}
             </option>
-            {Object.entries(LIBELLES_TYPE_STRUCTURE).map(([valeur, label]) => (
-              <option key={valeur} value={valeur}>
-                {label}
-              </option>
-            ))}
-          </SelectField>
-          <SelectField label="Catégorie ARS" name="organisationType" defaultValue="EH" required>
-            <option value="EH">EH (Établissement hospitalier)</option>
-            <option value="ESPC">ESPC (Soins de premiers contacts)</option>
-          </SelectField>
-        </div>
+          ))}
+        </SelectField>
         <Field label="Adresse (optionnel)" name="organisationAdresse" />
         <div className="grid grid-cols-2 gap-4">
           <Field label="Ville" name="organisationVille" required minLength={2} />

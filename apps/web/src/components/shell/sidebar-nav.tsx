@@ -24,7 +24,9 @@ const CLASSE_ITEM =
   "group/item relative flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2 text-sm font-medium transition-colors";
 
 function estActif(pathname: string, lien: LienNav): boolean {
-  return lien.exact ? pathname === lien.href : pathname === lien.href || pathname.startsWith(`${lien.href}/`);
+  // Un lien peut porter un filtre (/formations?type=EH) : seul le chemin compte.
+  const chemin = lien.href.split("?")[0];
+  return lien.exact ? pathname === chemin : pathname === chemin || pathname.startsWith(`${chemin}/`);
 }
 
 // État replié/déplié persisté par viewer dans localStorage (simple confort

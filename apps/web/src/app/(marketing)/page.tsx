@@ -12,11 +12,14 @@ import {
   IconGraduationCap,
   IconHistory,
   IconLock,
+  IconSearch,
   IconServer,
   IconShieldAlert,
   IconVitals,
 } from "@/components/icons";
 import { PHOTOS } from "@/lib/site-config";
+import { apiFetchJson } from "@/lib/api-server";
+import type { Formation } from "@/lib/types";
 import { ABONNEMENTS_ACTIFS, EI_ACTIF, NEWS_ACTIF } from "@/lib/modules-actifs";
 
 export const metadata: Metadata = {
@@ -40,7 +43,17 @@ const NOMBRES_EN_LETTRES: Record<number, string> = { 1: "Un", 2: "Deux", 3: "Tro
 // Chiffres issus du fonctionnement réel de la plateforme (aucune statistique
 // d'usage inventée) : nombre de modules, référentiels, paramètres NEWS2 et
 // durée d'essai appliquée par AbonnementsService.
-const TOUS_MODULES: { numero: string; icon: typeof IconChecklist; titre: string; tag: string; description: string; points: string[]; module?: "NEWS" | "EI" }[] = [
+const TOUS_MODULES: {
+  numero: string;
+  icon: typeof IconChecklist;
+  titre: string;
+  tag: string;
+  description: string;
+  points: string[];
+  href?: string;
+  lien?: string;
+  module?: "NEWS" | "EI";
+}[] = [
   {
     numero: "01",
     icon: IconChecklist,
@@ -53,6 +66,8 @@ const TOUS_MODULES: { numero: string; icon: typeof IconChecklist; titre: string;
       "Score global et par domaine calculé par la plateforme",
       "Écarts identifiés et évolution d'une session à l'autre",
     ],
+    href: "/plateforme/auto-evaluation",
+    lien: "Découvrir l'auto-évaluation",
   },
   {
     numero: "02",
@@ -88,31 +103,67 @@ const TOUS_MODULES: { numero: string; icon: typeof IconChecklist; titre: string;
     titre: "Formations",
     tag: "À l'unité",
     description:
-      "Formez vos équipes à la sécurité des patients, seul ou en groupe, avec un paiement en ligne sécurisé.",
+      "Formez vos équipes aux formations exigées par les manuels ARS, avec le catalogue propre à votre catégorie, EH ou ESPC.",
     points: [
+      "Sessions en ligne : le lien Google Meet est envoyé à chaque participant",
       "Prix par personne dégressif selon la taille du groupe",
       "Paiement sécurisé par KKiaPay, facture émise automatiquement",
-      "Date de session communiquée sous 48 heures",
     ],
+    href: "/formations",
+    lien: "Voir le catalogue",
+  },
+  {
+    numero: "05",
+    icon: IconSearch,
+    titre: "Vérifier un établissement",
+    tag: "Accès libre",
+    description: "Consultez le niveau de sécurité des patients d'un établissement de santé sur l'échelle ARS.",
+    points: [
+      "Recherche par nom, suggestions en direct",
+      "Niveau sur l'échelle ARS de 0 à 5, avec sa source et sa date",
+      "Évaluation ARS, Ministère ou auto-évaluation sur DSP",
+    ],
+    href: "/verifier-etablissement",
+    lien: "Vérifier un établissement",
   },
 ];
 
 // Numérotation recalculée sur les seuls modules affichés.
 const MODULES = TOUS_MODULES.filter(moduleVisible).map((m, i) => ({ ...m, numero: String(i + 1).padStart(2, "0") }));
 
-const CHIFFRES = [
-  { valeur: String(MODULES.length), libelle: "modules réunis sur une seule plateforme" },
-  { valeur: "2", libelle: "référentiels d'auto-évaluation, EH et ESPC" },
-  { valeur: "7", libelle: "paramètres vitaux pris en compte par le score NEWS2", module: "NEWS" as const },
-  { valeur: "90", libelle: "jours d'essai offerts sur les modules NEWS et EI", module: "ABONNEMENTS" as const },
-].filter(moduleVisible);
+// Nombre de formations du catalogue officiel par catégorie (API) ; en cas
+// d'indisponibilité, le chiffre n'est pas affiché plutôt qu'inventé.
+async function compterFormations(): Promise<{ eh: number; espc: number }> {
+  try {
+    const formations = await apiFetchJson<Formation[]>("/formations");
+    return {
+      eh: formations.filter((f) => f.typeEtablissement === "EH").length,
+      espc: formations.filter((f) => f.typeEtablissement === "ESPC").length,
+    };
+  } catch {
+    return { eh: 0, espc: 0 };
+  }
+}
+
+function chiffresCles(nb: { eh: number; espc: number }) {
+  return [
+    { valeur: "2", libelle: "catégories ARS, EH et ESPC, chacune avec sa grille" },
+    ...(nb.eh + nb.espc > 0
+      ? [{ valeur: String(nb.eh + nb.espc), libelle: `formations exigées par l'ARS (${nb.eh} EH, ${nb.espc} ESPC)` }]
+      : []),
+    { valeur: "3", libelle: "niveaux de critères : essentiels, fondamentaux, avancés" },
+    { valeur: "0 à 5", libelle: "échelle ARS du niveau de sécurité d'un établissement" },
+    { valeur: "7", libelle: "paramètres vitaux pris en compte par le score NEWS2", module: "NEWS" as const },
+    { valeur: "90", libelle: "jours d'essai offerts sur les modules NEWS et EI", module: "ABONNEMENTS" as const },
+  ].filter(moduleVisible);
+}
 
 const ETAPES = [
   {
     numero: "01",
     titre: "Inscrivez votre établissement",
     description:
-      "Renseignez l'identité de l'établissement, son type (EH ou ESPC) et son IFU, puis confirmez votre adresse email.",
+      "Choisissez sa catégorie ARS (EH ou ESPC), renseignez son identité et son IFU, puis confirmez votre adresse email.",
   },
   {
     numero: "02",
@@ -159,7 +210,10 @@ const PRINCIPES = [
   },
 ].filter(moduleVisible);
 
-export default function AccueilPage() {
+export default async function AccueilPage() {
+  const nbFormations = await compterFormations();
+  const CHIFFRES = chiffresCles(nbFormations);
+
   return (
     <>
       {/* Ouverture */}
@@ -274,7 +328,12 @@ export default function AccueilPage() {
 
             <div className="grid gap-5 sm:grid-cols-2">
               {MODULES.map((module, i) => (
-                <Reveal key={module.titre} delay={(i % 2) * 0.1} effet="zoom">
+                <Reveal
+                  key={module.titre}
+                  delay={(i % 2) * 0.1}
+                  effet="zoom"
+                  className={MODULES.length % 2 === 1 && i === MODULES.length - 1 ? "sm:col-span-2" : ""}
+                >
                   <article className="group relative h-full overflow-hidden rounded-[1.25rem] border border-border bg-surface p-7 transition-all duration-500 hover:-translate-y-1 hover:border-primary/25 hover:shadow-[0_30px_60px_-35px_rgba(22,87,204,0.45)]">
                     <div
                       aria-hidden="true"
@@ -301,6 +360,15 @@ export default function AccueilPage() {
                         </li>
                       ))}
                     </ul>
+                    {module.href && (
+                      <Link
+                        href={module.href}
+                        className="group/lien relative mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary"
+                      >
+                        {module.lien}
+                        <IconArrowRight width={15} height={15} className="transition-transform group-hover/lien:translate-x-1" />
+                      </Link>
+                    )}
                   </article>
                 </Reveal>
               ))}
@@ -371,25 +439,29 @@ export default function AccueilPage() {
               Des centres hospitaliers universitaires aux centres de santé de commune.
             </h2>
             <p className="mt-5 leading-7 text-text-muted">
-              Deux référentiels distincts, EH et ESPC : chaque établissement évalue ses pratiques avec la grille qui
-              correspond réellement à son type.
+              Les manuels de l&apos;ARS distinguent deux catégories d&apos;établissements. Chacune a sa propre grille
+              d&apos;auto-évaluation et ses propres formations : choisissez la vôtre.
             </p>
           </Reveal>
 
           <div className="mt-16 grid gap-6 md:grid-cols-2">
             {[
               {
+                sigle: "EH",
+                nombre: nbFormations.eh,
                 photo: PHOTOS.cnhu,
                 lieu: "CNHU Hubert Koutoukou Maga, Cotonou",
-                titre: "Hôpitaux et centres hospitaliers",
+                titre: "Établissements hospitaliers",
                 texte: NEWS_ACTIF
                   ? "Plusieurs services, des équipes nombreuses : rôles distincts, suivi des patients par service et tableau de bord consolidé."
                   : "Plusieurs services, des équipes nombreuses : rôles distincts et tableau de bord consolidé.",
               },
               {
+                sigle: "ESPC",
+                nombre: nbFormations.espc,
                 photo: PHOTOS.centreSante,
                 lieu: "Centre de santé d'Agamè, Lokossa",
-                titre: "Centres de santé",
+                titre: "Établissements de soins de premiers contacts",
                 texte: "Des outils simples à prendre en main, utilisables sur mobile, pour installer une culture de sécurité au plus près des populations.",
               },
             ].map((carte, i) => (
@@ -408,10 +480,22 @@ export default function AccueilPage() {
                   <PhotoCredit photo={carte.photo} className="right-4 top-4" />
                   <div className="absolute inset-x-0 bottom-0 p-7 text-white sm:p-8">
                     <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/65">{carte.lieu}</span>
-                    <h3 className="mt-2 font-display text-2xl font-semibold">{carte.titre}</h3>
+                    <h3 className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-2xl font-semibold">
+                      <span className="rounded-lg bg-white px-2 py-0.5 text-lg font-bold text-navy">{carte.sigle}</span>
+                      {carte.titre}
+                    </h3>
                     <p className="mt-3 max-w-md text-sm leading-6 text-white/80">{carte.texte}</p>
                   </div>
                 </article>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <Button href={`/inscription?type=${carte.sigle}`} variant="primary">
+                    Inscrire un {carte.sigle}
+                    <IconArrowRight width={16} height={16} />
+                  </Button>
+                  <Button href={`/formations?type=${carte.sigle}`} variant="secondary">
+                    {carte.nombre > 0 ? `${carte.nombre} formations ${carte.sigle}` : `Formations ${carte.sigle}`}
+                  </Button>
+                </div>
               </Reveal>
             ))}
           </div>

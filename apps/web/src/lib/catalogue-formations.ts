@@ -11,7 +11,7 @@ export const LIBELLES_NIVEAU: Record<NiveauCritere, string> = {
 
 export const LIBELLES_TYPE: Record<TypeEtablissement, string> = {
   EH: "Établissements hospitaliers (EH)",
-  ESPC: "Établissements de soins de premier contact (ESPC)",
+  ESPC: "Établissements de soins de premiers contacts (ESPC)",
 };
 
 // Couverture par défaut d'une formation sans image : teinte du domaine ARS.

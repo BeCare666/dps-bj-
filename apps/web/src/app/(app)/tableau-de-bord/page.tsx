@@ -364,7 +364,7 @@ export default async function TableauDeBordPage() {
                 />
               )}
               <LigneModule
-                href="/formations"
+                href={`/formations?type=${organisation.type}`}
                 icone={IconGraduationCap}
                 titre="Formations"
                 description="Catalogue et réservation"

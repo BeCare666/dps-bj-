@@ -51,7 +51,7 @@ const GROUPE_COMPTE: GroupeNav = {
 //   personne habilitée, §8.1) ;
 // - Mes réservations : responsable du compte, gestionnaire formation ;
 // - Établissement (coordonnées, services, équipe) : responsable du compte.
-export function groupesOrganisation(roles: readonly RoleUtilisateur[]): GroupeNav[] {
+export function groupesOrganisation(roles: readonly RoleUtilisateur[], categorieArs?: "EH" | "ESPC"): GroupeNav[] {
   const a = (...r: RoleUtilisateur[]) => r.some((role) => roles.includes(role));
 
   const liensQualite: LienNav[] = [];
@@ -69,9 +69,13 @@ export function groupesOrganisation(roles: readonly RoleUtilisateur[]): GroupeNa
 
   // Module Formation d'un établissement : responsable du compte et gestionnaire
   // formation (§4.2) ; le catalogue public reste visible par tous.
+  // Le catalogue s'ouvre sur la catégorie ARS de l'établissement (EH ou ESPC).
+  const catalogue: LienNav = categorieArs
+    ? { ...GROUPE_FORMATIONS.liens[0], href: `/formations?type=${categorieArs}` }
+    : GROUPE_FORMATIONS.liens[0];
   const formations: GroupeNav = a("RESPONSABLE_COMPTE", "GESTIONNAIRE_FORMATION")
-    ? GROUPE_FORMATIONS
-    : { titre: "Formations", liens: [GROUPE_FORMATIONS.liens[0]] };
+    ? { ...GROUPE_FORMATIONS, liens: [catalogue, ...GROUPE_FORMATIONS.liens.slice(1)] }
+    : { titre: "Formations", liens: [catalogue] };
 
   // Sans NEWS ni EI, le groupe peut être vide (personnel soignant) : non affiché.
   const groupes: GroupeNav[] = [GROUPE_TABLEAU_DE_BORD, ...(liensQualite.length > 0 ? [qualiteSoins] : []), formations];

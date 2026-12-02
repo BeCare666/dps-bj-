@@ -24,6 +24,8 @@ async function obtenirFormations(): Promise<Formation[]> {
 export default async function FormationsPage() {
   const formations = await obtenirFormations();
   const photo = PHOTOS.sageFemme;
+  const nbEh = formations.filter((f) => f.typeEtablissement === "EH").length;
+  const nbEspc = formations.filter((f) => f.typeEtablissement === "ESPC").length;
 
   return (
     <div>
@@ -34,10 +36,26 @@ export default async function FormationsPage() {
           <span className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">Catalogue</span>
           <h1 className="mt-3 max-w-2xl font-display text-3xl font-bold text-white sm:text-5xl">Formations</h1>
           <p className="mt-4 max-w-xl text-base leading-7 text-white/80">
-            Les formations exigées par les manuels ARS de sécurité des patients, critère par critère, pour les
-            établissements hospitaliers et les établissements de soins de premier contact. Sessions en ligne, en
-            individuel ou en groupe.
+            Les formations exigées par les manuels ARS de sécurité des patients, critère par critère. Chaque catégorie
+            d&apos;établissement a son propre catalogue. Sessions en ligne, en individuel ou en groupe.
           </p>
+          {(nbEh > 0 || nbEspc > 0) && (
+            <dl className="mt-8 flex flex-wrap gap-3">
+              {[
+                { sigle: "EH", nom: "Établissements hospitaliers", nombre: nbEh },
+                { sigle: "ESPC", nom: "Établissements de soins de premiers contacts", nombre: nbEspc },
+              ].map((c) => (
+                <div key={c.sigle} className="rounded-[var(--radius-lg)] border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+                  <dt className="text-xs font-medium text-white/70">
+                    <span className="font-display text-sm font-bold text-white">{c.sigle}</span> · {c.nom}
+                  </dt>
+                  <dd className="mt-1 font-display text-2xl font-bold text-white">
+                    {c.nombre} <span className="text-sm font-medium text-white/70">formations</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
         <PhotoCredit photo={photo} className="bottom-3 right-3" />
       </section>

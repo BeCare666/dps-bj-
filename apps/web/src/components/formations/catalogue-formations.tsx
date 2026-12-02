@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { IconFilter, IconSearch } from "@/components/icons";
 import { CouvertureFormation } from "@/components/formations/couverture-formation";
 import {
@@ -17,9 +17,23 @@ import {
   type FiltresCatalogue,
 } from "@/lib/catalogue-formations";
 import { formaterFcfa } from "@/lib/format";
+import { CartesCategorieArs, ModaleCategorieArs } from "@/components/categorie-ars/choix-categorie-ars";
 import type { Formation, NiveauCritere, TypeEtablissement } from "@/lib/types";
 
 const NIVEAUX: NiveauCritere[] = ["ESSENTIEL", "FONDAMENTAL", "AVANCE"];
+
+// Catégorie choisie par le visiteur, mémorisée dans le navigateur (stockage
+// local, préférence d'affichage) pour ne pas la redemander à chaque visite.
+const CLE_CATEGORIE = "dps.formations.categorieArs";
+
+function lireCategorieMemorisee(): string | null {
+  try {
+    return localStorage.getItem(CLE_CATEGORIE);
+  } catch {
+    return null; // stockage indisponible (navigation privée)
+  }
+}
+const sansAbonnement = () => () => {};
 
 function lireFiltres(p: URLSearchParams): FiltresCatalogue {
   const niveau = p.get("niveau");
@@ -49,6 +63,12 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
   const pathname = usePathname();
   const [, demarrer] = useTransition();
   const filtres = lireFiltres(params);
+  const typeDansUrl = params.get("type") === "EH" || params.get("type") === "ESPC";
+  // « serveur » pendant le rendu serveur et l'hydratation : la fenêtre ne
+  // s'ouvre qu'une fois le choix mémorisé lu dans le navigateur.
+  const memorise = useSyncExternalStore(sansAbonnement, lireCategorieMemorisee, () => "serveur");
+  const [modaleFermee, setModaleFermee] = useState(false);
+  const modaleOuverte = !typeDansUrl && memorise !== "serveur" && memorise !== "EH" && memorise !== "ESPC" && !modaleFermee;
   const [avances, setAvances] = useState(Boolean(filtres.public || filtres.duree));
   const [recherche, setRecherche] = useState(filtres.q ?? "");
 
@@ -63,6 +83,22 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
     demarrer(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   }
 
+  function choisirCategorie(type: TypeEtablissement) {
+    try {
+      localStorage.setItem(CLE_CATEGORIE, type);
+    } catch {
+      // Stockage indisponible (navigation privée) : le choix reste dans l'URL.
+    }
+    setModaleFermee(true);
+    if (type !== filtres.type || !typeDansUrl) modifier({ type, domaine: undefined, parcours: undefined, niveau: undefined });
+  }
+
+  // Sans catégorie dans l'adresse : reprise du choix mémorisé, sinon la
+  // fenêtre demande au visiteur s'il est un EH ou un ESPC.
+  useEffect(() => {
+    if (!typeDansUrl && (memorise === "EH" || memorise === "ESPC")) modifier({ type: memorise });
+  }, [typeDansUrl, memorise]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const resultats = useMemo(() => filtrerFormations(formations, filtres), [formations, params]); // eslint-disable-line react-hooks/exhaustive-deps
   const domaines = useMemo(() => domainesDe(formations, filtres.type), [formations, filtres.type]);
   const autres = useMemo(() => formations.filter((f) => !f.typeEtablissement), [formations]);
@@ -71,27 +107,28 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
 
   return (
     <div>
-      {/* Onglets EH / ESPC */}
-      <div role="tablist" aria-label="Type d'établissement" className="flex flex-wrap gap-2 border-b border-border">
-        {(["EH", "ESPC"] as const).map((t) => {
-          const actif = filtres.type === t;
-          return (
-            <button
-              key={t}
-              role="tab"
-              type="button"
-              aria-selected={actif}
-              onClick={() => modifier({ type: t === "EH" ? undefined : t, domaine: undefined, parcours: undefined })}
-              className={`-mb-px border-b-2 px-4 pb-3 pt-1 text-left text-sm font-semibold transition-colors ${
-                actif ? "border-primary text-text" : "border-transparent text-text-muted hover:text-text"
-              }`}
-            >
-              {LIBELLES_TYPE[t]}
-              <span className="ml-2 rounded-full bg-bg-subtle px-2 py-0.5 text-xs font-medium text-text-faint">{parType(t)}</span>
-            </button>
-          );
-        })}
-      </div>
+      <ModaleCategorieArs
+        open={modaleOuverte}
+        onClose={() => setModaleFermee(true)}
+        valeur={typeDansUrl ? filtres.type : null}
+        onChoisir={choisirCategorie}
+        description="Les formations exigées par l'ARS ne sont pas les mêmes pour un établissement hospitalier et pour un établissement de soins de premiers contacts."
+        details={{ EH: `${parType("EH")} formations`, ESPC: `${parType("ESPC")} formations` }}
+      />
+
+      {/* Catégorie ARS : EH ou ESPC */}
+      <section aria-labelledby="titre-categorie">
+        <h2 id="titre-categorie" className="text-xs font-semibold uppercase tracking-[0.14em] text-text-faint">
+          Catégorie de votre établissement
+        </h2>
+        <div className="mt-3">
+          <CartesCategorieArs
+            valeur={typeDansUrl ? filtres.type : null}
+            onChoisir={choisirCategorie}
+            details={{ EH: `${parType("EH")} formations du manuel ARS EH`, ESPC: `${parType("ESPC")} formations du manuel ARS ESPC` }}
+          />
+        </div>
+      </section>
 
       {/* Recherche, tri, filtres avancés */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -161,7 +198,7 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
       )}
 
       {/* Catégories : niveau, domaine, parcours */}
-      <div className="mt-6 grid gap-4">
+      <div className="mt-6 grid min-w-0 gap-4 [&>*]:min-w-0">
         <GroupePuces titre="Niveau du critère">
           <button type="button" className={puce(!filtres.niveau)} onClick={() => modifier({ niveau: undefined })}>
             Tous
@@ -199,7 +236,10 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
 
       <div className="mt-8 flex items-center justify-between gap-4">
         <p className="text-sm text-text-muted" aria-live="polite">
-          {resultats.length} formation{resultats.length > 1 ? "s" : ""}
+          <span className="font-semibold text-text">
+            {resultats.length} formation{resultats.length > 1 ? "s" : ""}
+          </span>{" "}
+          pour les {LIBELLES_TYPE[filtres.type].replace(/^É/, "é")}
         </p>
         {filtresActifs && (
           <button
@@ -248,7 +288,7 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
 
 function GroupePuces({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
-    <div>
+    <div className="min-w-0">
       <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-text-faint">{titre}</p>
       <div className="scrollbar-fin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">{children}</div>
     </div>

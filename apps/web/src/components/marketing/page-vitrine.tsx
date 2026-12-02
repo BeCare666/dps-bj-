@@ -5,7 +5,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { ScrollZoomImage } from "@/components/motion/scroll-zoom-image";
 import { PhotoCredit } from "@/components/marketing/photo-credit";
 import { FilProgression } from "@/components/marketing/a-propos-animations";
-import { LogoSymbole } from "@/components/shell/logo";
+import { LogoComplet } from "@/components/shell/logo";
 import { IconArrowRight, IconChevronRight, IconMail } from "@/components/icons";
 import { SITE } from "@/lib/site-config";
 
@@ -182,7 +182,9 @@ export function AppelAction({ titre, texte }: { titre: string; texte: string }) 
             className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[40rem] -translate-x-1/2 rounded-full bg-primary/40 blur-3xl"
           />
           <div className="relative">
-            <LogoSymbole className="mx-auto h-14 w-14" />
+            <span className="mx-auto inline-flex rounded-2xl bg-white p-2.5 shadow-[var(--shadow-soft)]">
+              <LogoComplet className="h-20" />
+            </span>
             <h2 className="mx-auto mt-8 max-w-2xl font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
               {titre}
             </h2>

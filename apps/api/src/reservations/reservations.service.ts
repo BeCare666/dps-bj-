@@ -5,7 +5,7 @@ import { MailerService } from "../notifications/mailer.service.js";
 import { NotificationsInternesService } from "../notifications-internes/notifications-internes.service.js";
 import { FacturesService } from "../factures/factures.service.js";
 import { prixParPersonne } from "@dps/shared";
-import { RoleUtilisateur, StatutReservation, StatutSessionFormation, TypeCompte } from "../generated/prisma/enums.js";
+import { RoleUtilisateur, StatutReservation, StatutSessionFormation, TypeCompte, TypeEtablissement } from "../generated/prisma/enums.js";
 import type { Reservation } from "../generated/prisma/client.js";
 import type { JwtAccessPayload } from "../auth/types/jwt-payload.type.js";
 import type { CreerReservationDto } from "./dto/creer-reservation.dto.js";
@@ -39,6 +39,7 @@ export class ReservationsService {
     if (!formation || !formation.actif) {
       throw new NotFoundException("Formation introuvable ou indisponible");
     }
+    await this.exigerCategorieCompatible(formation.typeEtablissement, user);
 
     // RM5 — le tarif catalogue est figé sur la réservation dès sa création
     // (le paiement suit immédiatement via le widget), jamais recalculé ensuite :
@@ -255,6 +256,23 @@ export class ReservationsService {
       throw new ConflictException("Cette session n'est plus ouverte aux inscriptions");
     }
     return session;
+  }
+
+  // Les formations suivent les manuels ARS : une formation EH est réservée aux
+  // établissements hospitaliers, une formation ESPC aux établissements de soins
+  // de premiers contacts. Un compte Individuel (sans organisation) et une
+  // formation sans catégorie ne sont pas concernés.
+  private async exigerCategorieCompatible(typeFormation: TypeEtablissement | null, user: JwtAccessPayload): Promise<void> {
+    if (!typeFormation || !user.organisationId) return;
+    const organisation = await this.prisma.organisation.findUnique({
+      where: { id: user.organisationId },
+      select: { type: true },
+    });
+    if (organisation && organisation.type !== typeFormation) {
+      throw new ForbiddenException(
+        `Cette formation est destinée aux établissements ${typeFormation}. Votre établissement est classé ${organisation.type} : choisissez une formation de sa catégorie.`,
+      );
+    }
   }
 
   // §11.2 — email + notification dans l'espace personnel.

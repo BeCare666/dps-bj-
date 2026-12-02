@@ -64,6 +64,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <OrgShell
       profil={profil}
       organisationNom={organisation?.nom}
+      categorieArs={organisation?.type}
       estIndividuel={estIndividuel}
       roles={session?.roles ?? []}
       alertes={alertes}

@@ -9,11 +9,14 @@ export const metadata: Metadata = {
 
 // Une seule inscription : celle de l'établissement de santé (EH ou ESPC) et de
 // son responsable. L'option « compte individuel » a été retirée.
-export default function InscriptionPage() {
+// `?type=EH|ESPC` pré-choisit la catégorie ARS ; sinon une fenêtre la demande.
+export default async function InscriptionPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  const { type } = await searchParams;
+  const categorieInitiale = type === "EH" || type === "ESPC" ? type : null;
   return (
     <AuthCard
       title="Inscription"
-      description="Renseignez les informations de votre établissement et de son responsable."
+      description="Choisissez la catégorie ARS de votre établissement, puis renseignez ses informations et celles de son responsable."
       footer={
         <>
           Déjà un compte ?{" "}
@@ -23,7 +26,7 @@ export default function InscriptionPage() {
         </>
       }
     >
-      <RegisterOrganisationForm />
+      <RegisterOrganisationForm categorieInitiale={categorieInitiale} />
     </AuthCard>
   );
 }

@@ -33,7 +33,7 @@ export function Modal({ open, onClose, title, description, largeur = "normale", 
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#10182b]/45 px-4 py-8 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#10182b]/45 px-4 py-8 backdrop-blur-[2px]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

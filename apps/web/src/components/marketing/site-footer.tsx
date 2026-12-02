@@ -19,7 +19,7 @@ export function SiteFooter() {
       <div className="relative mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8 md:pt-20">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
           <div>
-            <Logo variante="sombre" />
+            <Logo variante="sombre" taille="h-24" />
             <p className="mt-4 text-xs font-medium uppercase tracking-[0.18em] text-white/50">{SITE.nomComplet}</p>
             <p className="mt-5 max-w-sm text-sm leading-6 text-white/65">
               La plateforme qui accompagne les établissements de santé du Bénin dans l&apos;évaluation,

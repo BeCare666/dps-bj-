@@ -252,7 +252,7 @@ export function SiteHeader() {
     >
       {/* Barre complète dès 1024 px ; ce qui ne tient pas passe dans « Plus ». Tiroir en dessous. */}
       <div className="relative mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:gap-4 lg:px-6">
-        <Logo className="shrink-0" />
+        <Logo className="shrink-0" taille="h-16" />
 
         {/* Copie invisible des entrées, pour mesurer leur largeur. */}
         <div aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 h-0 w-0 overflow-hidden">

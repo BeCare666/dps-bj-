@@ -46,19 +46,21 @@ export default async function FormationDetailPage({ params }: { params: Promise<
   ].filter((r): r is { titre: string; texte: string } => Boolean(r.texte));
   const officielle = programme.length > 0;
   const sessions = formation.sessions ?? [];
-  const retour = formation.typeEtablissement === "ESPC" ? "/formations?type=ESPC" : "/formations";
+  const retour = formation.typeEtablissement ? `/formations?type=${formation.typeEtablissement}` : "/formations";
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
       <Link href={retour} className="text-sm font-medium text-text-muted hover:text-text">
-        ← Toutes les formations
+        ← {formation.typeEtablissement ? `Formations ${formation.typeEtablissement}` : "Toutes les formations"}
       </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_20rem]">
         <Reveal>
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
             {formation.typeEtablissement && (
-              <span className="rounded-full bg-bg-subtle px-2.5 py-1 text-text-muted">{LIBELLES_TYPE[formation.typeEtablissement]}</span>
+              <span className="rounded-full bg-primary px-2.5 py-1 font-semibold text-white">
+                Pour les {LIBELLES_TYPE[formation.typeEtablissement].replace(/^É/, "é")}
+              </span>
             )}
             {formation.critere && <span className="rounded-full bg-bg-subtle px-2.5 py-1 font-mono text-text-muted">Critère {formation.critere}</span>}
             {formation.niveau && <span className="rounded-full bg-primary-soft px-2.5 py-1 text-primary">{LIBELLES_NIVEAU[formation.niveau]}</span>}

@@ -144,6 +144,40 @@ dans les documents est listé dans « Points à valider ».
   affiche nom, localité, pourcentages essentiels / fondamentaux / avancés et source
   (ARS, Ministère, l'établissement lui-même).
 
+## 15. Ajustements demandés par le client (02/12/2026)
+
+- [x] **15.1** Inscription : une fenêtre demande dès l'arrivée la catégorie ARS (EH ou
+  ESPC) ; le choix s'affiche en cartes dans le formulaire, modifiable, et l'envoi est
+  bloqué tant qu'il manque (plus de valeur « EH » par défaut). `/inscription?type=EH|ESPC`
+  pré-choisit la catégorie (liens de la vitrine).
+- [x] **15.2** Formations : même fenêtre à l'arrivée sur le catalogue si la catégorie
+  n'est pas connue (choix mémorisé dans le navigateur) ; cartes EH / ESPC à la place des
+  onglets, nombre de formations par catégorie dans le bandeau, résultats libellés « pour
+  les établissements … ». Fiche formation : catégorie visée mise en avant, retour vers
+  le catalogue de la bonne catégorie. Tableau de bord établissement : lien Formations
+  vers le catalogue de sa catégorie.
+- [x] **15.3** Correction de la page Formations cassée : la rangée « Domaine » élargissait
+  la grille des filtres (éléments de grille sans `min-w-0`), d'où un débordement
+  horizontal de toute la page (1271 px de contenu pour 390 px d'écran en mobile).
+- [x] **15.4** Logo complet (écu + « Dispositif de la sécurité des patients » + DSP,
+  `mise_a_jour/Logo DSP.png`, recadré en `public/logo-dsp-complet.png`) dans l'en-tête,
+  le pied de page, les pages de connexion / inscription, les espaces et l'appel à
+  l'action des pages À propos. L'écu seul reste pour le favicon et les icônes.
+- [x] **15.5** Vitrine : chiffres clés réels (2 catégories, nombre de formations du
+  catalogue, 3 niveaux de critères, échelle 0 à 5), module Formations à jour (sessions
+  en ligne), module « Vérifier un établissement », section « Pour qui » explicite EH /
+  ESPC avec « Inscrire un EH / ESPC » et « Formations EH / ESPC ».
+- [x] **15.6** Contrôle de catégorie à la réservation : l'API refuse (403) qu'un
+  établissement réserve une formation de l'autre catégorie ARS (EH ↔ ESPC) ; les comptes
+  Individuels et les formations sans catégorie ne sont pas concernés. La page
+  `/reserver/[id]` affiche alors un avertissement et un lien vers les formations de la
+  catégorie de l'établissement, à la place du formulaire. Vérifié : EH→ESPC et ESPC→EH
+  refusés, EH→EH et ESPC→ESPC acceptés par le contrôle.
+- [x] **15.7** Barre latérale établissement : « Catalogue » ouvre `/formations?type=<catégorie
+  de l'établissement>` (le surlignage du lien actif ignore le `?type=`).
+- [x] **15.8** Les fenêtres (modales) passent au-dessus du bandeau cookies (z-index 60),
+  qui masquait le bas du choix EH / ESPC sur mobile.
+
 ## 13. Documents techniques — proposition (à valider)
 
 Les documents listent, par critère, les procédures, politiques, protocoles et lignes

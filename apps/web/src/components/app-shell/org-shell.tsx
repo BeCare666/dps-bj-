@@ -13,6 +13,8 @@ import type { NotificationInterne, UtilisateurProfil } from "@/lib/types";
 interface OrgShellProps {
   profil: UtilisateurProfil;
   organisationNom?: string;
+  // Catégorie ARS de l'établissement : le lien « Catalogue » ouvre directement ses formations.
+  categorieArs?: "EH" | "ESPC";
   estIndividuel: boolean;
   roles: RoleUtilisateur[];
   alertes: AlerteResume[];
@@ -26,6 +28,7 @@ interface OrgShellProps {
 export function OrgShell({
   profil,
   organisationNom,
+  categorieArs,
   estIndividuel,
   roles,
   alertes,
@@ -36,7 +39,7 @@ export function OrgShell({
   return (
     <AppShell
       logoHref={estIndividuel ? "/mes-reservations" : "/tableau-de-bord"}
-      groupes={estIndividuel ? GROUPES_INDIVIDUEL : groupesOrganisation(roles)}
+      groupes={estIndividuel ? GROUPES_INDIVIDUEL : groupesOrganisation(roles, categorieArs)}
       storagePrefix="dps:org-sidebar"
       placeholderRecherche="Rechercher une page…"
       actions={
