@@ -28,6 +28,7 @@ const REFRESH_TOKEN_MAX_AGE = 30 * 24 * 60 * 60;
 const PREFIXES_PROTEGES = [
   "/tableau-de-bord",
   "/auto-evaluation",
+  "/documents-techniques",
   "/news",
   "/evenements-indesirables",
   "/reserver",
