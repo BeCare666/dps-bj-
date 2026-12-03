@@ -17,6 +17,7 @@ import { ParametresModule } from './parametres/parametres.module.js';
 import { SecuriteModule } from './securite/securite.module.js';
 import { GrillesModule } from './grilles/grilles.module.js';
 import { SessionsEvaluationModule } from './sessions-evaluation/sessions-evaluation.module.js';
+import { DocumentsTechniquesModule } from './documents-techniques/documents-techniques.module.js';
 import { AbonnementsModule } from './abonnements/abonnements.module.js';
 import { PatientsModule } from './patients/patients.module.js';
 import { AlertesModule } from './alertes/alertes.module.js';
@@ -49,6 +50,7 @@ import { VerificationModule } from './verification/verification.module.js';
     SecuriteModule,
     GrillesModule,
     SessionsEvaluationModule,
+    DocumentsTechniquesModule,
     AbonnementsModule,
     PatientsModule,
     AlertesModule,

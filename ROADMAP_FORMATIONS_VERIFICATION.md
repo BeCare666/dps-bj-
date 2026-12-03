@@ -178,6 +178,50 @@ dans les documents est listé dans « Points à valider ».
 - [x] **15.8** Les fenêtres (modales) passent au-dessus du bandeau cookies (z-index 60),
   qui masquait le bas du choix EH / ESPC sur mobile.
 
+## 16. Bibliothèque des documents techniques (validée le 02/12/2026, point 1 du §13 seul)
+
+Périmètre validé : la bibliothèque seule. Les liens avec l'auto-évaluation et les
+formations, et les modèles DSP (§13, points 2 à 4) restent hors périmètre.
+
+Sources (dossier `formations/`, texte repris sans réécriture) :
+- EH — `Formations et procédures ARS_EH.docx` : §2 procédures, politiques et lignes
+  directrices par critère (tableaux 5 à 9), §3 lignes directrices (tableau 10),
+  protocoles et outils (tableau 11), protocoles écrits par service (tableau 12, Livre 3).
+- ESPC — `… – Manuel ESPC.docx` : §2 procédures, politiques et plans par critère
+  (tableaux 2 à 4 : essentiels, fondamentaux, avancés), §3 lignes directrices et outils
+  (tableau 5), contenus des listes de documents (tableau 6), protocoles écrits par fiche
+  de contrôle (tableau 7).
+
+Choix repris de l'existant (pas de nouveau service) : fichiers sur Cloudinary comme les
+pièces jointes EI ; accès responsable du compte et responsable qualité comme
+l'auto-évaluation.
+
+- [x] **16.1** Conversion : `prisma/documents-ars/convertir_docx.py` produit `eh.json` et
+  `espc.json` (une entrée par ligne de tableau : rubrique, critère, niveau, service,
+  intitulé, contenu minimal). EH : 152 documents (111 procédures, 27 lignes directrices,
+  14 protocoles par service) ; ESPC : 139 (111, 22, 6 fiches de contrôle).
+- [x] **16.2** Base : `DocumentTechnique` (référentiel ARS, par catégorie) et
+  `DocumentEtablissement` (suivi par établissement : statut à rédiger / rédigé / validé
+  / diffusé, date, signataire, fichier ; « non applicable » réservé aux protocoles d'un
+  service). Migration `20261202120000_bibliotheque_documents_techniques` appliquée
+  (`migrate status` à jour, `migrate diff` vide) ; import idempotent branché sur le seed
+  et `npx tsx prisma/import-documents-ars.ts` : relance du 03/12/2026 → 0 créé, 152 EH +
+  139 ESPC déjà présents.
+- [x] **16.3** API `documents-techniques` : liste de la bibliothèque de l'établissement
+  (référentiel de sa catégorie + son suivi), mise à jour du suivi, dépôt et retrait du
+  fichier (PDF, Word, image ; 10 Mo). Un document de l'autre catégorie → 404 ;
+  « non applicable » sur une procédure → 400 ; fichier non accepté → 400 ; sans
+  connexion → 401.
+- [x] **16.4** Web : page « Documents techniques » (groupe Qualité & soins) : avancement
+  par statut, filtres (rubrique, niveau, statut, recherche), fiche d'un document avec
+  suivi et fichier (4 Mo côté web : limite des Server Actions et de Vercel).
+- [x] **16.5** Vérifications (03/12/2026) : builds API et web OK ; tests unitaires API
+  211/211 (dont 7 pour la bibliothèque) ; contrôle API sur les comptes [TEST] EH et ESPC
+  (24 contrôles OK, dont dépôt et retrait d'un PDF sur Cloudinary) ; parcours réel en
+  Chrome à 1280 et 390 px pour EH et ESPC : liste, rubriques, recherche, fiche,
+  enregistrement du suivi, dépôt / retrait de fichier, compteurs, aucun débordement ni
+  erreur console. Données de test remises à zéro après contrôle.
+
 ## 13. Documents techniques — proposition (à valider)
 
 Les documents listent, par critère, les procédures, politiques, protocoles et lignes

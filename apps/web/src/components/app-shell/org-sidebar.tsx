@@ -57,6 +57,8 @@ export function groupesOrganisation(roles: readonly RoleUtilisateur[], categorie
   const liensQualite: LienNav[] = [];
   if (a("RESPONSABLE_COMPTE", "RESP_QUALITE")) {
     liensQualite.push({ href: "/auto-evaluation", label: "Auto-évaluation", icon: IconChecklist });
+    // Bibliothèque des documents techniques exigés par le manuel ARS (§16).
+    liensQualite.push({ href: "/documents-techniques", label: "Documents techniques", icon: IconFileText });
   }
   // NEWS et EI : masqués tant que leur module est retiré (lib/modules-actifs.ts).
   if (NEWS_ACTIF && a("RESPONSABLE_COMPTE", "RESP_QUALITE", "PERSONNEL_SOIGNANT")) {

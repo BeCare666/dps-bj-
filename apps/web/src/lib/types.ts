@@ -942,3 +942,38 @@ export interface NiveauMonEtablissement {
   };
   evaluationsExternes: Pick<EvaluationExterne, "id" | "source" | "niveau" | "dateEvaluation" | "pctEssentiels" | "pctFondamentaux" | "pctAvances">[];
 }
+
+// Bibliothèque des documents techniques (ROADMAP_FORMATIONS_VERIFICATION.md §16).
+export type RubriqueDocumentTechnique = "PROCEDURE" | "LIGNE_DIRECTRICE" | "PROTOCOLE_SERVICE";
+export type StatutDocumentTechnique = "A_REDIGER" | "REDIGE" | "VALIDE" | "DIFFUSE" | "NON_APPLICABLE";
+
+export interface SuiviDocumentTechnique {
+  statut: StatutDocumentTechnique;
+  dateDocument: string | null;
+  signataire: string | null;
+  fichierUrl: string | null;
+  fichierNom: string | null;
+  fichierTypeMime: string | null;
+  fichierTaille: number | null;
+  updatedAt: string;
+  misAJourPar: { nom: string; prenom: string } | null;
+}
+
+export interface DocumentTechnique {
+  id: string;
+  rubrique: RubriqueDocumentTechnique;
+  critere: string | null;
+  niveau: NiveauCritere | null;
+  domaineCode: string | null;
+  domaine: string | null;
+  service: string | null;
+  titre: string;
+  contenuMinimal: string | null;
+  ordre: number;
+  suivi: SuiviDocumentTechnique | null;
+}
+
+export interface BibliothequeDocuments {
+  categorie: TypeEtablissement;
+  documents: DocumentTechnique[];
+}
