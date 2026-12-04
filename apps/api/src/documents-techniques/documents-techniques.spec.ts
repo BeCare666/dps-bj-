@@ -91,4 +91,13 @@ describe("DocumentsTechniquesService", () => {
     await protocole.service.mettreAJourSuivi("d2", { statut: "NON_APPLICABLE" } as never, responsable("org1"));
     expect(protocole.prisma.documentEtablissement.upsert).toHaveBeenCalledOnce();
   });
+
+  it("référentiel public (§17.2) : aucune donnée de suivi d'établissement", async () => {
+    const findMany = vi.fn().mockResolvedValue([]);
+    const s = new DocumentsTechniquesService({ documentTechnique: { findMany } } as never, {} as never);
+    await s.referentiel();
+    const { select } = findMany.mock.calls[0][0];
+    expect(select).not.toHaveProperty("suivis");
+    expect(select).toMatchObject({ typeEtablissement: true, rubrique: true, titre: true, contenuMinimal: true });
+  });
 });

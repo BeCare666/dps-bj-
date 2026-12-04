@@ -127,16 +127,20 @@ export const MENUS_EN_TETE: MenuEnTete[] = [
     // Premier lien : la page À propos elle-même (présentation générale).
     sections: [{ liens: [{ href: "/a-propos", label: "À propos", icon: IconInfo }, ...menu("À propos").liens] }],
   },
-  // Ordre demandé par le client le 27/11/2026 : Accueil, À propos, Vérifier
-  // votre établissement, Évaluation, Statistiques, Formations. « Évaluation »
-  // remplace « Services » dans l'en-tête (Formations y a sa propre entrée) ;
-  // le footer garde la colonne « Services ».
-  { titre: "Vérifier votre établissement", icon: IconShieldCheck, href: "/verifier-etablissement", sections: [] },
+  // Ordre demandé par le client le 03/12/2026 (ROADMAP_FORMATIONS_VERIFICATION.md
+  // §17.1) : Accueil, À propos, Conformité, Évaluation, Documents techniques,
+  // Formations, Statistiques. « Conformité » remplace « Vérifier votre
+  // établissement » (même page). « Évaluation » remplace « Services » dans
+  // l'en-tête (Formations y a sa propre entrée) ; le footer garde « Services ».
+  { titre: "Conformité", icon: IconShieldCheck, href: "/verifier-etablissement", sections: [] },
   {
     titre: "Évaluation",
     icon: menu("Services").icon,
     sections: [{ liens: menu("Services").liens.filter((l) => l.href !== "/formations") }],
   },
+  // Page publique du référentiel (§17.2) : pas de redirection vers la connexion.
+  { titre: "Documents techniques", icon: IconFileText, href: "/plateforme/documents-techniques", sections: [] },
+  { titre: "Formations", icon: IconGraduationCap, href: "/formations", sections: [] },
   {
     titre: "Statistiques",
     icon: IconBarChart,
@@ -146,5 +150,4 @@ export const MENUS_EN_TETE: MenuEnTete[] = [
       },
     ],
   },
-  { titre: "Formations", icon: IconGraduationCap, href: "/formations", sections: [] },
 ];

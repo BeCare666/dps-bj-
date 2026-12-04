@@ -222,6 +222,38 @@ l'auto-évaluation.
   enregistrement du suivi, dépôt / retrait de fichier, compteurs, aucun débordement ni
   erreur console. Données de test remises à zéro après contrôle.
 
+## 17. Ajustements demandés par le client (03/12/2026)
+
+Sources : « Programmes de formation EH.docx » §4 (récapitulatif et organisation en
+sessions) et en-têtes des §1 à 3 ; « … – Manuel ESPC.docx » §1. Texte repris sans
+réécriture.
+
+- [x] **17.1** Menu : Accueil, À propos, **Conformité** (ex-« Vérifier votre
+  établissement », même page), Évaluation, **Documents techniques**, Formations,
+  **Statistiques** en dernier.
+- [x] **17.2** « Documents techniques » sans redirection vers la connexion : page publique
+  `/plateforme/documents-techniques` montrant le référentiel des manuels (EH / ESPC,
+  rubriques, niveaux, recherche, contenu minimal, pagination), API publique
+  `GET /documents-techniques/referentiel?type=`. Lien vers la bibliothèque de
+  l'établissement (`/documents-techniques`, compte connecté) pour le suivi.
+- [x] **17.3** Formations — bloc « Qui suit quelles formations ? » :
+  EH : « Aucun agent ne suit les 435 heures… », chiffres par type (17 / 81 h,
+  60 / 291,5 h, 8 / 62 h), socle commun (Jours 1 à 5 + session courte, 13 critères),
+  6 parcours par métier en cartes (remplacent le menu déroulant).
+  ESPC : 7 essentielles / 50 h, 12 fondamentales / 57 h, aucune pour les avancés,
+  socle commun d'environ 21 h (thèmes du manuel) ; pas de parcours (absents du manuel).
+- [x] **17.4** Formations — navigation par type de critère : étapes Essentiels →
+  Fondamentaux → Avancés (plus de « Tous »), phrase de priorité du document, bouton
+  « type suivant » ; un parcours ou le socle affiche ses formations groupées par type.
+- [x] **17.5** Formations — pagination (12 par page, page dans l'URL).
+- [x] **17.6** Vérifications (03/12/2026) : tests API 215/215, builds API et web ; parcours
+  réel en Chrome : menu à 1024 (reste dans « Plus »), 1280, 1440 px et tiroir mobile ;
+  documents techniques sans connexion (pas de redirection, pagination 20 par page, ESPC) ;
+  formations EH (essentiels 1 à 12 puis 13 à 17 sur 17, type suivant → fondamentaux sur
+  5 pages, parcours Sage-femme 7 formations groupées par type, socle 13) et ESPC
+  (avancés désactivés « Aucun critère avancé n'en exige ») ; aucun débordement à 390 px,
+  aucune erreur console.
+
 ## 13. Documents techniques — proposition (à valider)
 
 Les documents listent, par critère, les procédures, politiques, protocoles et lignes

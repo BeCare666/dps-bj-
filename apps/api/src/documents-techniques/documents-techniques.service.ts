@@ -53,6 +53,26 @@ export class DocumentsTechniquesService {
     };
   }
 
+  // §17.2 — référentiel public : les documents des deux catégories, sans suivi.
+  referentiel() {
+    return this.prisma.documentTechnique.findMany({
+      orderBy: [{ typeEtablissement: "asc" }, { ordre: "asc" }],
+      select: {
+        id: true,
+        typeEtablissement: true,
+        rubrique: true,
+        critere: true,
+        niveau: true,
+        domaineCode: true,
+        domaine: true,
+        service: true,
+        titre: true,
+        contenuMinimal: true,
+        ordre: true,
+      },
+    });
+  }
+
   async mettreAJourSuivi(documentId: string, dto: MettreAJourSuiviDto, user: JwtAccessPayload) {
     const organisation = await this.organisation(user);
     const document = await this.verifierDocument(documentId, organisation.type);

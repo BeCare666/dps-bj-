@@ -977,3 +977,6 @@ export interface BibliothequeDocuments {
   categorie: TypeEtablissement;
   documents: DocumentTechnique[];
 }
+
+// §17.2 — référentiel public (sans suivi d'établissement).
+export type DocumentReferentiel = Omit<DocumentTechnique, "suivi"> & { typeEtablissement: TypeEtablissement };
