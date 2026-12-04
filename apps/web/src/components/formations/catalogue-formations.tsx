@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { PARCOURS_FORMATIONS_EH } from "@dps/shared";
+import { useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { IconArrowRight, IconFilter, IconSearch } from "@/components/icons";
 import { CouvertureFormation } from "@/components/formations/couverture-formation";
+import { RecapitulatifFormations } from "@/components/formations/recapitulatif-formations";
 import { Pagination } from "@/components/ui/pagination";
 import {
   LIBELLES_NIVEAU,
@@ -28,7 +28,8 @@ const NIVEAUX: NiveauCritere[] = ["ESSENTIEL", "FONDAMENTAL", "AVANCE"];
 const PAR_PAGE = 12;
 
 // Catégorie choisie par le visiteur, mémorisée dans le navigateur (stockage
-// local, préférence d'affichage) pour ne pas la redemander à chaque visite.
+// local, préférence d'affichage) : elle est présélectionnée dans la fenêtre de
+// choix, qui s'ouvre à chaque arrivée sans catégorie dans l'adresse (§18.1).
 const CLE_CATEGORIE = "dps.formations.categorieArs";
 
 function lireCategorieMemorisee(): string | null {
@@ -74,8 +75,12 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
   // « serveur » pendant le rendu serveur et l'hydratation : la fenêtre ne
   // s'ouvre qu'une fois le choix mémorisé lu dans le navigateur.
   const memorise = useSyncExternalStore(sansAbonnement, lireCategorieMemorisee, () => "serveur");
+  const categorieMemorisee: TypeEtablissement | null = memorise === "EH" || memorise === "ESPC" ? memorise : null;
   const [modaleFermee, setModaleFermee] = useState(false);
-  const modaleOuverte = !typeDansUrl && memorise !== "serveur" && memorise !== "EH" && memorise !== "ESPC" && !modaleFermee;
+  // §18.1 — le choix EH / ESPC est demandé à chaque arrivée sur le catalogue
+  // (lien du menu, /formations sans ?type) ; les liens qui portent déjà la
+  // catégorie (espace établissement, vitrine) ne l'ouvrent pas.
+  const modaleOuverte = !typeDansUrl && memorise !== "serveur" && !modaleFermee;
   const [avances, setAvances] = useState(Boolean(filtres.public || filtres.duree));
   const [recherche, setRecherche] = useState(filtres.q ?? "");
   const ancreListe = useRef<HTMLDivElement>(null);
@@ -109,11 +114,11 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
     if (type !== filtres.type || !typeDansUrl) modifier({ type, domaine: undefined, parcours: undefined, niveau: undefined });
   }
 
-  // Sans catégorie dans l'adresse : reprise du choix mémorisé, sinon la
-  // fenêtre demande au visiteur s'il est un EH ou un ESPC.
-  useEffect(() => {
-    if (!typeDansUrl && (memorise === "EH" || memorise === "ESPC")) modifier({ type: memorise });
-  }, [typeDansUrl, memorise]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Fenêtre fermée sans choix : le dernier choix mémorisé s'applique, sinon EH.
+  function fermerModale() {
+    setModaleFermee(true);
+    if (categorieMemorisee && categorieMemorisee !== filtres.type) modifier({ type: categorieMemorisee });
+  }
 
   const duType = useMemo(() => formations.filter((f) => f.typeEtablissement === filtres.type), [formations, filtres.type]);
   // En mode groupé, tous les types ; sinon, le type de critère en cours.
@@ -141,8 +146,8 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
     <div>
       <ModaleCategorieArs
         open={modaleOuverte}
-        onClose={() => setModaleFermee(true)}
-        valeur={typeDansUrl ? filtres.type : null}
+        onClose={fermerModale}
+        valeur={typeDansUrl ? filtres.type : categorieMemorisee}
         onChoisir={choisirCategorie}
         description="Les formations exigées par l'ARS ne sont pas les mêmes pour un établissement hospitalier et pour un établissement de soins de premiers contacts."
         details={{ EH: `${parType("EH")} formations`, ESPC: `${parType("ESPC")} formations` }}
@@ -162,89 +167,13 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
         </div>
       </section>
 
-      {/* §17.3 — Qui suit quelles formations ? */}
-      <section aria-labelledby="titre-recap" className="mt-10 rounded-[var(--radius-xl)] border border-border bg-bg-subtle p-5 sm:p-7">
-        <h2 id="titre-recap" className="font-display text-xl font-semibold text-text sm:text-2xl">
-          Qui suit quelles formations ?
-        </h2>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-text-muted sm:text-base sm:leading-7">{recap.messagePrincipal}</p>
-
-        <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[28rem] text-left text-sm">
-            <thead>
-              <tr className="border-b border-border text-xs uppercase tracking-wide text-text-faint">
-                <th className="py-2 pr-4 font-semibold">Type de critère</th>
-                <th className="py-2 pr-4 text-right font-semibold">Formations</th>
-                <th className="py-2 font-semibold">Volume proposé</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recap.types.map((t) => (
-                <tr key={t.niveau} className="border-b border-border/70 last:border-0">
-                  <td className="py-2.5 pr-4 font-medium text-text">{t.titre}</td>
-                  <td className="py-2.5 pr-4 text-right font-display font-semibold text-text">{t.formations}</td>
-                  <td className="py-2.5 text-text-muted">{t.heures ?? "Aucune formation exigée"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className={`mt-7 grid gap-6 ${recap.parcoursDisponibles ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : ""}`}>
-          <div className="min-w-0 rounded-[var(--radius-lg)] border border-border bg-surface p-5">
-            <h3 className="font-display text-base font-semibold text-text">{recap.socle.titre}</h3>
-            {filtres.type === "EH" && (
-              <ol className="mt-3 space-y-2 text-sm leading-6 text-text-muted">
-                {PARCOURS_FORMATIONS_EH.socle.etapes.map((e) => (
-                  <li key={e.etape}>
-                    <span className="font-semibold text-text">{e.etape}</span> – {e.libelle}
-                  </li>
-                ))}
-              </ol>
-            )}
-            <p className="mt-3 text-sm leading-6 text-text-muted">{recap.socle.texte}</p>
-            {filtres.type === "EH" && (
-              <button
-                type="button"
-                className={`mt-4 ${puce(filtres.parcours === "socle")} inline-flex items-center gap-2`}
-                onClick={() => modifier({ parcours: "socle", q: undefined }, true)}
-              >
-                Voir les formations du socle
-                <IconArrowRight width={14} height={14} />
-              </button>
-            )}
-          </div>
-
-          {recap.parcoursDisponibles && (
-            <div className="min-w-0">
-              <h3 className="font-display text-base font-semibold text-text">Parcours ciblés par métier (exemples)</h3>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                {PARCOURS.filter((p) => p.id !== "socle").map((p, i) => {
-                  const actif = filtres.parcours === p.id;
-                  return (
-                    <li key={p.id}>
-                      <button
-                        type="button"
-                        aria-pressed={actif}
-                        onClick={() => modifier({ parcours: actif ? undefined : p.id, q: undefined }, !actif)}
-                        className={`flex h-full w-full flex-col rounded-[var(--radius-lg)] border p-4 text-left transition-colors ${
-                          actif ? "border-primary bg-primary-soft" : "border-border bg-surface hover:border-primary/40"
-                        }`}
-                      >
-                        <span className="text-sm font-semibold text-text">{p.nom}</span>
-                        <span className="mt-1 text-xs text-text-muted">
-                          {p.criteres.length} formations · {PARCOURS_FORMATIONS_EH.parcours[i]!.volumeHeures.toLocaleString("fr-FR")} h
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-        </div>
-        {recap.noteProgrammation && <p className="mt-6 text-sm leading-6 text-text-muted">{recap.noteProgrammation}</p>}
-      </section>
+      {/* §18 — Qui suit quelles formations ? (récapitulatif avancé) */}
+      <RecapitulatifFormations
+        type={filtres.type}
+        formations={duType}
+        parcoursActif={filtres.parcours}
+        onParcours={(id) => modifier({ parcours: id, q: undefined }, Boolean(id))}
+      />
 
       <div ref={ancreListe} className="scroll-mt-24" />
 

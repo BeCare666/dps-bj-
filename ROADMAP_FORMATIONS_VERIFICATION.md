@@ -254,6 +254,23 @@ réécriture.
   (avancés désactivés « Aucun critère avancé n'en exige ») ; aucun débordement à 390 px,
   aucune erreur console.
 
+## 18. Ajustements demandés par le client (04/12/2026)
+
+- [x] **18.1** Formations : la fenêtre de choix EH / ESPC s'ouvre à chaque arrivée sans
+  catégorie dans l'adresse (menu, `/formations`), le dernier choix présélectionné ; elle
+  ne s'ouvrait plus une fois un choix mémorisé dans le navigateur.
+- [x] **18.2** Récapitulatif avancé « Qui suit quelles formations ? » : bandeau et chiffres
+  clés ; barre segmentée du volume par type de critère (rampe ordinale d'un bleu,
+  validée) ; grille type × domaine calculée sur le catalogue (identique au tableau du
+  §4 EH) ; frise du socle proportionnelle aux heures de chaque jour, critères par jour ;
+  parcours en barres comparées (heures) avec leur détail par type. Infobulles au survol
+  et au clavier. Textes et volumes : documents du client uniquement.
+- [x] **18.3** Vérifications (04/12/2026) : build web ; en Chrome, fenêtre ouverte à la
+  1re et à la 2e arrivée (choix ESPC présélectionné, appliqué à la fermeture), absente
+  avec `?type=EH` ; grille par domaine identique au tableau §4 ; barre et frise
+  proportionnelles ; infobulle au survol ; clic sur un parcours ; ESPC sans parcours ;
+  aucun débordement à 390 px, aucune erreur console.
+
 ## 13. Documents techniques — proposition (à valider)
 
 Les documents listent, par critère, les procédures, politiques, protocoles et lignes
