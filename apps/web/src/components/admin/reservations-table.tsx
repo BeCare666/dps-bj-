@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { TRANCHES_TARIF_FORMATION, trancheTarif } from "@dps/shared";
 import { DataTable, type ColonneTable, type FiltreTable, type VueTable } from "@/components/ui/data-table";
 import { Modal } from "@/components/ui/modal";
 import { StatutReservationBadge } from "@/components/reservations/badges";
@@ -12,9 +13,6 @@ import { MarquerRealiseeForm } from "./marquer-realisee-form";
 import type { Reservation, SessionFormation, StatutReservation } from "@/lib/types";
 
 const libellePersonnes = (n: number) => `${n} personne${n > 1 ? "s" : ""}`;
-
-// Filtre par taille de groupe (tranches de prix).
-const trancheGroupe = (n: number) => (n <= 5 ? "1-5" : n <= 10 ? "6-10" : "11+");
 
 const LIBELLES_STATUT: Record<StatutReservation, string> = {
   ATTENTE_PAIEMENT: "En attente de paiement",
@@ -131,12 +129,8 @@ export function ReservationsTable({ reservations, sessions }: { reservations: Re
     {
       cle: "groupe",
       label: "Taille du groupe",
-      options: [
-        { valeur: "1-5", label: "1 à 5 personnes" },
-        { valeur: "6-10", label: "6 à 10 personnes" },
-        { valeur: "11+", label: "Plus de 10 personnes" },
-      ],
-      valeur: (r) => trancheGroupe(r.nombrePlaces),
+      options: TRANCHES_TARIF_FORMATION.map((t) => ({ valeur: t.cle, label: t.libelle })),
+      valeur: (r) => trancheTarif(r.nombrePlaces).cle,
     },
     {
       cle: "client",

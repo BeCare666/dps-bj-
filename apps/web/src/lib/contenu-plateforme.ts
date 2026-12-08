@@ -38,6 +38,8 @@ export interface ContenuModule {
   parcours: { icon: Icone; titre: string; texte: string }[];
   utilisateurs: { icon: Icone; titre: string; texte: string }[];
   acces: string;
+  // Page propre à une catégorie ARS : l'inscription s'ouvre sur cette catégorie.
+  categorieArs?: "EH" | "ESPC";
 }
 
 // Contenu des pages « Plateforme » : uniquement des fonctionnalités réellement
@@ -292,3 +294,24 @@ const SLUGS_MASQUES = new Set<string>([
 ]);
 
 export const MODULES_PLATEFORME: ContenuModule[] = TOUS_MODULES_PLATEFORME.filter((m) => !SLUGS_MASQUES.has(m.slug));
+
+// Menu « Évaluation » : la page d'auto-évaluation déclinée par catégorie ARS
+// (demande client du 08/12/2026). Même module, même contenu ; seuls le titre,
+// l'accroche et la catégorie d'inscription changent.
+const CATEGORIES_AUTO_EVALUATION = [
+  { categorieArs: "EH", etablissement: "établissement hospitalier (EH)" },
+  { categorieArs: "ESPC", etablissement: "établissement de soins de premiers contacts (ESPC)" },
+] as const;
+
+export const PAGES_PLATEFORME: ContenuModule[] = [
+  ...MODULES_PLATEFORME,
+  ...MODULES_PLATEFORME.filter((m) => m.slug === "auto-evaluation").flatMap((m) =>
+    CATEGORIES_AUTO_EVALUATION.map(({ categorieArs, etablissement }) => ({
+      ...m,
+      slug: `auto-evaluation-${categorieArs.toLowerCase()}`,
+      titre: `Auto-évaluation ${categorieArs}`,
+      accroche: `Mesurez la conformité de votre ${etablissement} au référentiel qui lui correspond, critère par critère, et suivez vos progrès d'une session à l'autre.`,
+      categorieArs,
+    })),
+  ),
+];

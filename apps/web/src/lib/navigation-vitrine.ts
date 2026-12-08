@@ -136,7 +136,16 @@ export const MENUS_EN_TETE: MenuEnTete[] = [
   {
     titre: "Évaluation",
     icon: menu("Services").icon,
-    sections: [{ liens: menu("Services").liens.filter((l) => l.href !== "/formations") }],
+    // Une entrée par catégorie ARS (demande client du 08/12/2026, §19.4).
+    sections: [
+      {
+        liens: [
+          { href: "/plateforme/auto-evaluation-eh", label: "Auto-évaluation EH", icon: IconChecklist },
+          { href: "/plateforme/auto-evaluation-espc", label: "Auto-évaluation ESPC", icon: IconChecklist },
+          ...menu("Services").liens.filter((l) => l.href !== "/formations" && l.href !== "/plateforme/auto-evaluation"),
+        ],
+      },
+    ],
   },
   // Page publique du référentiel (§17.2) : pas de redirection vers la connexion.
   { titre: "Documents techniques", icon: IconFileText, href: "/plateforme/documents-techniques", sections: [] },

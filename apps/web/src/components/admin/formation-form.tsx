@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { TARIFS_FORMATION_DEFAUT, TRANCHES_TARIF_FORMATION } from "@dps/shared";
+import { TRANCHES_TARIF_FORMATION, tarifsParDefaut } from "@dps/shared";
 import { Field, SelectField } from "@/components/ui/field";
 import type { EtatAction } from "@/lib/admin-actions";
 import type { Formation } from "@/lib/types";
@@ -34,6 +34,10 @@ export function FormationForm({
   onSuccess: () => void;
 }) {
   const [etat, formAction] = useActionState(action, ETAT_INITIAL);
+  // Création : les prix proposés suivent le niveau choisi. Modification : les prix
+  // enregistrés restent affichés.
+  const [niveau, setNiveau] = useState<string>(formation?.niveau ?? "");
+  const tarifs = formation ?? tarifsParDefaut(niveau);
 
   useEffect(() => {
     if (etat.succes) onSuccess();
@@ -50,7 +54,7 @@ export function FormationForm({
           <option value="ESPC">ESPC</option>
         </SelectField>
         <Field label="Critère ARS" name="critere" placeholder="ex. C.2.1.1" defaultValue={formation?.critere ?? ""} />
-        <SelectField label="Niveau du critère" name="niveau" defaultValue={formation?.niveau ?? ""}>
+        <SelectField label="Niveau du critère" name="niveau" value={niveau} onChange={(e) => setNiveau(e.target.value)}>
           <option value="">Non renseigné</option>
           <option value="ESSENTIEL">Essentiel</option>
           <option value="FONDAMENTAL">Fondamental</option>
@@ -78,18 +82,19 @@ export function FormationForm({
       <div className="grid gap-4 sm:grid-cols-3">
         {TRANCHES_TARIF_FORMATION.map((t) => (
           <Field
-            key={t.cle}
+            key={`${t.cle}-${tarifs[t.cle]}`}
             label={`${t.libelle} (FCFA / personne)`}
             name={t.cle}
             type="number"
             min={0}
             required
-            defaultValue={formation?.[t.cle] ?? TARIFS_FORMATION_DEFAUT[t.cle]}
+            defaultValue={tarifs[t.cle]}
           />
         ))}
       </div>
       <p className="-mt-2 text-xs text-text-faint">
-        Prix par personne selon la taille du groupe réservé. Par défaut : 5 000, 3 000 et 2 000 FCFA.
+        Prix par personne selon la taille du groupe réservé. Par défaut : 5 000, 3 000 et 2 000 FCFA
+        (essentiel) ; 10 000, 7 000 et 5 000 FCFA (fondamental et avancé).
       </p>
 
       {etat.erreur && <p className="text-sm text-danger">{etat.erreur}</p>}

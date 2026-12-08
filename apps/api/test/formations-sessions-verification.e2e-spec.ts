@@ -123,10 +123,28 @@ describe("Formations en ligne et vérification des établissements (e2e)", () =>
     const resp = await connecter(emails.resp);
     const reserver = async (nombrePlaces: number) =>
       (await http().post("/reservations").set("Cookie", resp).send({ formationId, nombrePlaces }).expect(201)).body;
-    expect(await reserver(5)).toMatchObject({ nombrePlaces: 5, prixParPersonne: 5000, tarifApplique: 25000 });
-    expect(await reserver(7)).toMatchObject({ nombrePlaces: 7, prixParPersonne: 3000, tarifApplique: 21000 });
-    expect(await reserver(11)).toMatchObject({ nombrePlaces: 11, prixParPersonne: 2000, tarifApplique: 22000 });
+    expect(await reserver(4)).toMatchObject({ nombrePlaces: 4, prixParPersonne: 5000, tarifApplique: 20000 });
+    expect(await reserver(5)).toMatchObject({ nombrePlaces: 5, prixParPersonne: 3000, tarifApplique: 15000 });
+    expect(await reserver(9)).toMatchObject({ nombrePlaces: 9, prixParPersonne: 3000, tarifApplique: 27000 });
+    expect(await reserver(10)).toMatchObject({ nombrePlaces: 10, prixParPersonne: 2000, tarifApplique: 20000 });
     await http().post("/reservations").set("Cookie", resp).send({ formationId, nombrePlaces: 0 }).expect(400);
+  });
+
+  it("§19.3 — création sans prix : tarifs par défaut du niveau du critère", async () => {
+    const admin = await connecter(emails.admin);
+    for (const [niveau, prix] of [
+      ["ESSENTIEL", [5000, 3000, 2000]],
+      ["FONDAMENTAL", [10000, 7000, 5000]],
+      ["AVANCE", [10000, 7000, 5000]],
+    ] as const) {
+      const { body } = await http()
+        .post("/formations")
+        .set("Cookie", admin)
+        .send({ titre: `Formation FSV ${niveau} ${suffixe}`, description: "Formation de test supprimée après exécution.", niveau })
+        .expect(201);
+      idsFormations.push(body.id);
+      expect([body.prixPersonne1a5, body.prixPersonne6a10, body.prixPersonne11Plus]).toEqual(prix);
+    }
   });
 
   it("§4 — session, participants, invitations Meet, présence et registre", async () => {

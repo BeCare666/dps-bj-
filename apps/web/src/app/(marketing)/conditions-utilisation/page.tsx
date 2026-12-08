@@ -161,8 +161,8 @@ const SECTIONS: SectionLegale[] = [
             </li>
           )}
           <li>
-            Les formations sont payantes par personne, selon la taille du groupe réservé (de 1 à 5 personnes, de 6
-            à 10 personnes, plus de 10 personnes). Le tarif appliqué est celui affiché au moment de la réservation ; il n&apos;est plus modifié
+            Les formations sont payantes par personne, selon le niveau du critère (essentiel, fondamental ou avancé) et
+            la taille du groupe réservé (de 1 à 4 personnes, de 5 à 9 personnes, 10 personnes et plus). Le tarif appliqué est celui affiché au moment de la réservation ; il n&apos;est plus modifié
             ensuite, même si le catalogue évolue.
           </li>
         </ul>

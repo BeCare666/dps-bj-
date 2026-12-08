@@ -6,10 +6,11 @@
 // critère + titre. Les formations absentes sont créées ; une formation déjà en
 // base n'est jamais modifiée (elle a pu être complétée dans l'admin : tarifs,
 // image, texte). Les documents ne donnant aucun tarif, les formations créées
-// prennent les prix par personne par défaut (5 000 / 3 000 / 2 000 FCFA).
+// prennent les prix par personne par défaut de leur niveau (@dps/shared, tarifs).
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tarifsParDefaut } from "@dps/shared";
 import type { NiveauCritere, PrismaClient, TypeEtablissement } from "../../src/generated/prisma/client.js";
 
 export interface FormationArs {
@@ -69,6 +70,7 @@ export async function importerFormationsArs(prisma: PrismaClient) {
           dureeLibelle: f.dureeLibelle,
           dureeHeures: f.dureeHeures,
           ordre: f.ordre,
+          ...tarifsParDefaut(f.niveau),
           actif: true,
         })),
       });

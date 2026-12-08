@@ -12,6 +12,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/a-propos/notre-mission",
     "/a-propos/comment-ca-marche",
     "/plateforme/auto-evaluation",
+    "/plateforme/auto-evaluation-eh",
+    "/plateforme/auto-evaluation-espc",
     // Modules retirés (lib/modules-actifs.ts) : pages absentes du plan du site.
     ...(NEWS_ACTIF ? ["/plateforme/score-news"] : []),
     ...(EI_ACTIF ? ["/plateforme/evenements-indesirables"] : []),

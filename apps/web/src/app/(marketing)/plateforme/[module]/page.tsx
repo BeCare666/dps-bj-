@@ -11,16 +11,16 @@ import {
   TitreSection,
 } from "@/components/marketing/page-vitrine";
 import { IconArrowRight, IconGraduationCap } from "@/components/icons";
-import { MODULES_PLATEFORME } from "@/lib/contenu-plateforme";
+import { MODULES_PLATEFORME, PAGES_PLATEFORME } from "@/lib/contenu-plateforme";
 
 export function generateStaticParams() {
-  return MODULES_PLATEFORME.map((m) => ({ module: m.slug }));
+  return PAGES_PLATEFORME.map((m) => ({ module: m.slug }));
 }
 
 export const dynamicParams = false;
 
 function trouverModule(slug: string) {
-  return MODULES_PLATEFORME.find((m) => m.slug === slug);
+  return PAGES_PLATEFORME.find((m) => m.slug === slug);
 }
 
 export async function generateMetadata({ params }: PageProps<"/plateforme/[module]">): Promise<Metadata> {
@@ -37,7 +37,7 @@ export default async function PageModulePlateforme({ params }: PageProps<"/plate
 
   // Les autres pages de la rubrique Plateforme, dont Formations (catalogue).
   const autres = [
-    ...MODULES_PLATEFORME.filter((m) => m.slug !== contenu.slug).map((m) => ({
+    ...MODULES_PLATEFORME.filter((m) => m.slug !== contenu.slug && !(contenu.categorieArs && m.slug === "auto-evaluation")).map((m) => ({
       href: `/plateforme/${m.slug}`,
       titre: m.titre,
       icon: m.icon,
@@ -61,7 +61,7 @@ export default async function PageModulePlateforme({ params }: PageProps<"/plate
         position={contenu.position}
       >
         <div className="mt-9 flex flex-wrap gap-3">
-          <Button href="/inscription" variant="primary" className="px-6 py-3">
+          <Button href={contenu.categorieArs ? `/inscription?type=${contenu.categorieArs}` : "/inscription"} variant="primary" className="px-6 py-3">
             Inscrire mon établissement
             <IconArrowRight width={16} height={16} />
           </Button>

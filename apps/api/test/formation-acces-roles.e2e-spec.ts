@@ -107,7 +107,7 @@ describe("Module Formation — accès selon le rôle (§4.2, e2e)", () => {
       .send({ formationId, nombrePlaces: 5 })
       .expect(201);
     expect(res.body.organisationId).toBe(orgId);
-    expect(res.body.tarifApplique).toBe(5000);
+    expect(res.body.tarifApplique).toBe(4000);
 
     const liste = await request(app.getHttpServer()).get("/reservations").set("Cookie", cookie).expect(200);
     expect(liste.body.map((r: { id: string }) => r.id)).toContain(res.body.id);

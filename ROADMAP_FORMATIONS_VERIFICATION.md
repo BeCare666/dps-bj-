@@ -271,6 +271,23 @@ réécriture.
   proportionnelles ; infobulle au survol ; clic sur un parcours ; ESPC sans parcours ;
   aucun débordement à 390 px, aucune erreur console.
 
+## 19. Ajustements demandés par le client (08/12/2026)
+
+- [x] **19.1** Formations : récapitulatif « Qui suit quelles formations ? » retiré (bandeau,
+  répartition, grille par domaine, socle commun). Remplace 17.3 et 18.2.
+- [x] **19.2** Parcours ciblés par métier (EH) : critères de chaque parcours alignés en trois
+  colonnes, essentiel, fondamental, avancé ; chaque critère ouvre sa formation.
+- [x] **19.3** Tarifs par personne selon le niveau, tranches 1 à 4, 5 à 9, 10 et plus :
+  essentiel 5 000 / 3 000 / 2 000 ; fondamental et avancé 10 000 / 7 000 / 5 000 FCFA.
+  Remplace 14.2.
+- [x] **19.3 bis** Migration `20261208100000_tarifs_par_niveau` appliquée sur `dps_bj`
+  le 08/12/2026 (80 formations fondamentales et avancées).
+- [x] **19.4** Menu « Évaluation » : « Auto-évaluation EH » et « Auto-évaluation ESPC ».
+- [x] **19.5** Vérifié le 08/12/2026 : tests e2e tarifs et sessions (5/5) et accès par rôle (3/3),
+  build web ; dans le navigateur : récapitulatif absent, six parcours en trois colonnes, prix
+  des trois niveaux (migration simulée, base non modifiée), menu et pages EH/ESPC, aucun
+  débordement à 390 px, aucune erreur console.
+
 ## 13. Documents techniques — proposition (à valider)
 
 Les documents listent, par critère, les procédures, politiques, protocoles et lignes

@@ -1,4 +1,5 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { tarifsParDefaut } from "@dps/shared";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CloudinaryService } from "../cloudinary/cloudinary.service.js";
 import { StatutSessionFormation, type TypeEtablissement } from "../generated/prisma/enums.js";
@@ -37,8 +38,17 @@ export class FormationsService {
     return formation;
   }
 
+  // Prix absents : tarifs par défaut du niveau du critère.
   async creer(dto: CreateFormationDto) {
-    return this.prisma.formation.create({ data: dto });
+    const tarifs = tarifsParDefaut(dto.niveau);
+    return this.prisma.formation.create({
+      data: {
+        ...dto,
+        prixPersonne1a5: dto.prixPersonne1a5 ?? tarifs.prixPersonne1a5,
+        prixPersonne6a10: dto.prixPersonne6a10 ?? tarifs.prixPersonne6a10,
+        prixPersonne11Plus: dto.prixPersonne11Plus ?? tarifs.prixPersonne11Plus,
+      },
+    });
   }
 
   async mettreAJour(id: string, dto: CreateFormationDto) {

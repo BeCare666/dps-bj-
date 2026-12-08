@@ -984,8 +984,9 @@ model Formation {
   imageUrl       String?  @db.Text @map("image_url")
   imageCloudinaryId String? @map("image_cloudinary_id")
   ordre          Int?
-  // Prix par personne selon la taille du groupe (demande client du 27/11/2026),
-  // valeurs par défaut modifiables dans l'admin : voir @dps/shared (tarifs).
+  // Prix par personne selon la taille du groupe. Tranches en vigueur depuis le
+  // 08/12/2026 : 1 à 4, 5 à 9, 10 et plus (noms de colonnes conservés). Valeurs
+  // par défaut selon le niveau, modifiables dans l'admin : @dps/shared (tarifs).
   prixPersonne1a5    Int  @default(5000) @map("prix_personne_1_5")
   prixPersonne6a10   Int  @default(3000) @map("prix_personne_6_10")
   prixPersonne11Plus Int  @default(2000) @map("prix_personne_11_plus")

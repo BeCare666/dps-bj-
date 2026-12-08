@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { IconArrowRight, IconFilter, IconSearch } from "@/components/icons";
 import { CouvertureFormation } from "@/components/formations/couverture-formation";
-import { RecapitulatifFormations } from "@/components/formations/recapitulatif-formations";
+import { ParcoursMetiers } from "@/components/formations/parcours-metiers";
 import { Pagination } from "@/components/ui/pagination";
 import {
   LIBELLES_NIVEAU,
@@ -18,7 +18,7 @@ import {
   prixMinimum,
   type FiltresCatalogue,
 } from "@/lib/catalogue-formations";
-import { RECAPITULATIF_FORMATIONS } from "@/lib/recapitulatif-formations";
+import { TYPES_CRITERE } from "@/lib/types-critere-formations";
 import { formaterFcfa } from "@/lib/format";
 import { CartesCategorieArs, ModaleCategorieArs } from "@/components/categorie-ars/choix-categorie-ars";
 import type { Formation, NiveauCritere, TypeEtablissement } from "@/lib/types";
@@ -84,7 +84,7 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
   const [avances, setAvances] = useState(Boolean(filtres.public || filtres.duree));
   const [recherche, setRecherche] = useState(filtres.q ?? "");
   const ancreListe = useRef<HTMLDivElement>(null);
-  const recap = RECAPITULATIF_FORMATIONS[filtres.type];
+  const typesCritere = TYPES_CRITERE[filtres.type];
   const parcoursChoisi = filtres.type === "EH" && filtres.parcours ? PARCOURS.find((p) => p.id === filtres.parcours) : undefined;
   // Parcours, socle ou recherche : la liste mélange les types de critère, elle
   // est alors groupée par type (chaque formation reste rangée sous son type).
@@ -136,9 +136,9 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
   const debut = (page - 1) * PAR_PAGE;
   const pageFormations = resultats.slice(debut, debut + PAR_PAGE);
 
-  const typesDisponibles = recap.types.filter((t) => duType.some((f) => f.niveau === t.niveau));
+  const typesDisponibles = typesCritere.filter((t) => duType.some((f) => f.niveau === t.niveau));
   const indexType = typesDisponibles.findIndex((t) => t.niveau === filtres.niveau);
-  const typeCourant = recap.types.find((t) => t.niveau === filtres.niveau)!;
+  const typeCourant = typesCritere.find((t) => t.niveau === filtres.niveau)!;
   const typePrecedent = indexType > 0 ? typesDisponibles[indexType - 1] : undefined;
   const typeSuivant = indexType >= 0 ? typesDisponibles[indexType + 1] : undefined;
 
@@ -167,13 +167,14 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
         </div>
       </section>
 
-      {/* §18 — Qui suit quelles formations ? (récapitulatif avancé) */}
-      <RecapitulatifFormations
-        type={filtres.type}
-        formations={duType}
-        parcoursActif={filtres.parcours}
-        onParcours={(id) => modifier({ parcours: id, q: undefined }, Boolean(id))}
-      />
+      {/* §19.2 — parcours par métier (document EH uniquement) */}
+      {filtres.type === "EH" && duType.length > 0 && (
+        <ParcoursMetiers
+          formations={duType}
+          parcoursActif={filtres.parcours}
+          onParcours={(id) => modifier({ parcours: id, q: undefined }, Boolean(id))}
+        />
+      )}
 
       <div ref={ancreListe} className="scroll-mt-24" />
 
@@ -195,7 +196,7 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
         <nav aria-label="Types de critère" className="mt-10">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-faint">Type de critère</p>
           <ol className="mt-3 grid gap-3 sm:grid-cols-3">
-            {recap.types.map((t, i) => {
+            {typesCritere.map((t, i) => {
               const disponible = duType.some((f) => f.niveau === t.niveau);
               const actif = !modeGroupe && filtres.niveau === t.niveau;
               return (
@@ -357,7 +358,7 @@ export function CatalogueFormations({ formations }: { formations: Formation[] })
         </p>
       ) : modeGroupe ? (
         // Parcours, socle ou recherche : un groupe par type de critère.
-        recap.types
+        typesCritere
           .map((t) => ({ t, liste: resultats.filter((f) => f.niveau === t.niveau) }))
           .filter(({ liste }) => liste.length > 0)
           .map(({ t, liste }) => (
