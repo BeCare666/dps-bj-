@@ -1,15 +1,15 @@
 // Informations publiques de la vitrine, centralisées ici pour que le header,
 // le footer et les pages légales restent cohérents entre eux.
 //
-// L'adresse de contact contact@dps.bj a été confirmée par le porteur du projet
-// le 17/11/2026. À CONFIRMER encore avant la mise en production : les URL des
+// L'adresse de contact contact@dsp.bj a été confirmée par le porteur du projet
+// le 09/12/2026 (domaine dsp.bj). À CONFIRMER encore avant la mise en production : les URL des
 // réseaux sociaux ci-dessous suivent le nom de domaine prévu par le CDC (dps.bj)
 // mais n'ont pas été fournies explicitement.
 export const SITE = {
   nom: "DSP",
   nomComplet: "Dispositif de Sécurité des Patients",
   pays: "République du Bénin",
-  emailContact: "contact@dps.bj",
+  emailContact: "contact@dsp.bj",
   // Date de dernière mise à jour des documents légaux (CGU, confidentialité).
   // 02/12/2026 : retrait des modules Score NEWS et Événements indésirables.
   majDocumentsLegaux: "2 décembre 2026",
