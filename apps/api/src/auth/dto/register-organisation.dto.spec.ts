@@ -14,7 +14,7 @@ const valide = {
   organisationEmail: "contact@clinique.example",
   organisationDepartement: "OUEME",
   organisationCommune: "Porto-Novo",
-  organisationZoneSanitaire: "PAS",
+  organisationZoneSanitaire: "Porto-Novo-Aguégués-Sèmè-Podji",
   responsableCivilite: "M",
   responsableNom: "Doe",
   responsablePrenom: "John",
@@ -50,6 +50,10 @@ describe("RegisterOrganisationDto (§4.1)", () => {
     "organisationZoneSanitaire",
   ])("exige %s", async (champ) => {
     expect(await erreursPour({ [champ]: undefined })).toContain(champ);
+  });
+
+  it("rejette une zone sanitaire hors de la liste officielle", async () => {
+    expect(await erreursPour({ organisationZoneSanitaire: "PAS" })).toEqual(["organisationZoneSanitaire"]);
   });
 
   it("rejette une civilité ou un type de structure hors liste", async () => {

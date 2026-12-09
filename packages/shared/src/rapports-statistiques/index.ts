@@ -23,3 +23,4 @@ export const FORMULAIRES_STATISTIQUES: readonly DefinitionFormulaire[] = [
 export function formulaireStatistique(code: string): DefinitionFormulaire | undefined {
   return FORMULAIRES_STATISTIQUES.find((f) => f.code === code);
 }
+export * from "./zones-sanitaires.js";

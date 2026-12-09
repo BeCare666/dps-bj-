@@ -1,5 +1,5 @@
 import { IsEmail, IsEnum, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
-import { DEPARTEMENTS } from "@dps/shared";
+import { DEPARTEMENTS, ZONES_SANITAIRES } from "@dps/shared";
 import { Civilite, TypeEtablissement, TypeStructure } from "../../generated/prisma/enums.js";
 
 // §4.1 — informations enregistrées lors de l'inscription du compte Organisation.
@@ -64,9 +64,9 @@ export class RegisterOrganisationDto {
   @MaxLength(191)
   organisationArrondissement?: string;
 
-  @IsString()
-  @MinLength(2)
-  @MaxLength(191)
+  // Une des 34 zones officielles (ZONES_SANITAIRES) ; sa cohérence avec le
+  // département est contrôlée par AuthService.registerOrganisation.
+  @IsIn(ZONES_SANITAIRES.map((z) => z.nom), { message: "Zone sanitaire inconnue" })
   organisationZoneSanitaire!: string;
 
   @IsEnum(Civilite)

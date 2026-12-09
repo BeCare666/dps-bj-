@@ -1,4 +1,5 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { estZoneDuDepartement } from "@dps/shared";
 import { PrismaService } from "../prisma/prisma.service.js";
 import type { ListOrganisationsQueryDto } from "./dto/list-organisations-query.dto.js";
 import type { ModifierOrganisationDto } from "./dto/modifier-organisation.dto.js";
@@ -104,6 +105,15 @@ export class OrganisationsService {
   // OrganisationsController.modifierMesInfos).
   async modifierMesInfos(organisationId: string, dto: ModifierOrganisationDto, acteurId: string) {
     const avant = await this.obtenir(organisationId);
+
+    // Zone sanitaire : une zone officielle du département. Une valeur saisie
+    // librement avant la liste officielle reste acceptée tant qu'elle ne change
+    // pas (ni le département) ; une chaîne vide efface la zone.
+    const departement = dto.departement ?? avant.departement;
+    const zoneInchangee = dto.zoneSanitaire === avant.zoneSanitaire && departement === avant.departement;
+    if (dto.zoneSanitaire && !zoneInchangee && !estZoneDuDepartement(dto.zoneSanitaire, departement)) {
+      throw new BadRequestException("Choisissez une zone sanitaire du département indiqué");
+    }
 
     if (dto.email && dto.email !== avant.email) {
       const emailPris = await this.prisma.organisation.findUnique({ where: { email: dto.email } });

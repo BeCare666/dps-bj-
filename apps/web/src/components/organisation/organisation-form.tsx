@@ -5,7 +5,7 @@ import { useFormStatus } from "react-dom";
 import { modifierMonOrganisationAction, type EtatAction } from "@/lib/organisation-actions";
 import type { Organisation } from "@/lib/types";
 import { LIBELLES_TYPE_STRUCTURE } from "@/lib/libelles-comptes";
-import { DEPARTEMENTS } from "@dps/shared";
+import { ChoixZoneSanitaire } from "@/components/localisation/choix-zone-sanitaire";
 
 const ETAT_INITIAL: EtatAction = {};
 
@@ -92,25 +92,12 @@ export function OrganisationForm({ organisation }: { organisation: Organisation 
         <legend className="text-sm font-semibold text-text">Localisation sanitaire</legend>
         <p className="text-xs text-text-muted">Pré-remplit l&apos;en-tête des rapports statistiques transmis aux autorités sanitaires.</p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="departement" className="text-sm font-medium text-text">
-              Département
-            </label>
-            <select id="departement" name="departement" defaultValue={organisation.departement ?? ""} className={styleChamp}>
-              <option value="">Non renseigné</option>
-              {Object.entries(DEPARTEMENTS).map(([code, libelle]) => (
-                <option key={code} value={code}>
-                  {libelle}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="zoneSanitaire" className="text-sm font-medium text-text">
-              Zone sanitaire
-            </label>
-            <input id="zoneSanitaire" name="zoneSanitaire" type="text" defaultValue={organisation.zoneSanitaire ?? ""} className={styleChamp} />
-          </div>
+          <ChoixZoneSanitaire
+            nomDepartement="departement"
+            nomZone="zoneSanitaire"
+            departementInitial={organisation.departement ?? ""}
+            zoneInitiale={organisation.zoneSanitaire ?? ""}
+          />
           <div className="flex flex-col gap-1.5">
             <label htmlFor="commune" className="text-sm font-medium text-text">
               Commune

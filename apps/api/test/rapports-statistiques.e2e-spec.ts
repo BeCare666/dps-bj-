@@ -283,11 +283,14 @@ describe("Rapports statistiques (e2e)", { timeout: 120_000 }, () => {
   it("fiche établissement : localisation modifiable, département contrôlé", async () => {
     const cookie = await connecter("respB");
     await request(app.getHttpServer()).patch("/organisations/me").set("Cookie", cookie).send({ departement: "Zou" }).expect(400);
+    // Zone hors liste officielle, puis zone d'un autre département : refusées.
+    await request(app.getHttpServer()).patch("/organisations/me").set("Cookie", cookie).send({ departement: "ZOU", zoneSanitaire: "Abomey" }).expect(400);
+    await request(app.getHttpServer()).patch("/organisations/me").set("Cookie", cookie).send({ departement: "ZOU", zoneSanitaire: "Cotonou 5" }).expect(400);
     const res = await request(app.getHttpServer())
       .patch("/organisations/me")
       .set("Cookie", cookie)
-      .send({ departement: "ZOU", commune: "Abomey", zoneSanitaire: "Abomey-Djidja-Agbangnizoun" })
+      .send({ departement: "ZOU", commune: "Abomey", zoneSanitaire: "Abomey-Agbangnizoun-Djidja" })
       .expect(200);
-    expect(res.body.zoneSanitaire).toBe("Abomey-Djidja-Agbangnizoun");
+    expect(res.body.zoneSanitaire).toBe("Abomey-Agbangnizoun-Djidja");
   });
 });

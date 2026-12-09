@@ -82,7 +82,7 @@ const AUTORITES_FICTIVES = [
     nom: "[FICTIF] Zone sanitaire PAS",
     niveau: NiveauAutorite.ZONE_SANITAIRE,
     departement: "OUEME",
-    zoneSanitaire: "PAS",
+    zoneSanitaire: "Porto-Novo-Aguégués-Sèmè-Podji",
     email: "zs-pas@fictif.dsp.invalid",
     nomUtilisateur: "Zone sanitaire PAS",
   },

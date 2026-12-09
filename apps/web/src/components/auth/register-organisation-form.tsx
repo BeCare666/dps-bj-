@@ -11,7 +11,7 @@ import {
   type ResultatVerificationIfu,
 } from "@/lib/auth-actions";
 import { LIBELLES_CIVILITE, LIBELLES_TYPE_STRUCTURE } from "@/lib/libelles-comptes";
-import { DEPARTEMENTS } from "@dps/shared";
+import { ChoixZoneSanitaire } from "@/components/localisation/choix-zone-sanitaire";
 import { CartesCategorieArs, ModaleCategorieArs } from "@/components/categorie-ars/choix-categorie-ars";
 import type { TypeEtablissement } from "@/lib/types";
 
@@ -157,17 +157,7 @@ export function RegisterOrganisationForm({ categorieInitiale = null }: { categor
           <Field label="Pays" name="organisationPays" required minLength={2} defaultValue="Bénin" />
         </div>
         <div className="grid grid-cols-2 gap-4">
-          <SelectField label="Département" name="organisationDepartement" defaultValue="" required>
-            <option value="" disabled>
-              Sélectionner…
-            </option>
-            {Object.entries(DEPARTEMENTS).map(([code, libelle]) => (
-              <option key={code} value={code}>
-                {libelle}
-              </option>
-            ))}
-          </SelectField>
-          <Field label="Zone sanitaire" name="organisationZoneSanitaire" required minLength={2} />
+          <ChoixZoneSanitaire nomDepartement="organisationDepartement" nomZone="organisationZoneSanitaire" requis />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Commune" name="organisationCommune" required minLength={2} />

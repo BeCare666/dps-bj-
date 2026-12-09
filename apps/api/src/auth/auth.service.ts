@@ -13,6 +13,7 @@ import type { LoginDto } from "./dto/login.dto.js";
 import type { ModifierProfilDto } from "./dto/modifier-profil.dto.js";
 import type { JwtAccessPayload } from "./types/jwt-payload.type.js";
 import { generateOpaqueToken, hashOpaqueToken, ttlToMs } from "./auth.util.js";
+import { estZoneDuDepartement } from "@dps/shared";
 
 const BCRYPT_ROUNDS = 12;
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1h
@@ -42,6 +43,9 @@ export class AuthService {
   ) {}
 
   async registerOrganisation(dto: RegisterOrganisationDto): Promise<CompteEnregistre> {
+    if (!estZoneDuDepartement(dto.organisationZoneSanitaire, dto.organisationDepartement)) {
+      throw new BadRequestException("La zone sanitaire choisie n'appartient pas au département indiqué");
+    }
     const [ifuExistant, emailExistant, emailOrganisationExistant] = await Promise.all([
       this.prisma.organisation.findUnique({ where: { ifu: dto.organisationIfu } }),
       this.prisma.utilisateur.findUnique({ where: { email: dto.responsableEmail } }),

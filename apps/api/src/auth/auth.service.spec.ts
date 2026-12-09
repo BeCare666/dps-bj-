@@ -85,7 +85,7 @@ describe("AuthService", () => {
         organisationEmail: "contact@hopital-test.example",
         organisationDepartement: "OUEME",
         organisationCommune: "Porto-Novo",
-        organisationZoneSanitaire: "PAS",
+        organisationZoneSanitaire: "Porto-Novo-Aguégués-Sèmè-Podji",
         responsableCivilite: Civilite.MME,
         responsableNom: "Doe",
         responsablePrenom: "Jane",
@@ -117,7 +117,7 @@ describe("AuthService", () => {
           organisationEmail: "contact@hopital-test.example",
         organisationDepartement: "OUEME",
         organisationCommune: "Porto-Novo",
-        organisationZoneSanitaire: "PAS",
+        organisationZoneSanitaire: "Porto-Novo-Aguégués-Sèmè-Podji",
           responsableCivilite: Civilite.MME,
           responsableNom: "Doe",
           responsablePrenom: "Jane",
@@ -139,13 +139,21 @@ describe("AuthService", () => {
       organisationEmail: "contact@hopital-test.example",
         organisationDepartement: "OUEME",
         organisationCommune: "Porto-Novo",
-        organisationZoneSanitaire: "PAS",
+        organisationZoneSanitaire: "Porto-Novo-Aguégués-Sèmè-Podji",
       responsableCivilite: Civilite.MME,
       responsableNom: "Doe",
       responsablePrenom: "Jane",
       responsableEmail: "jane@example.com",
       motDePasse: "MotDePasse123!",
     };
+
+    it("rejette une zone sanitaire d'un autre département, sans rien créer", async () => {
+      await expect(
+        service.registerOrganisation({ ...dtoOrganisation, organisationZoneSanitaire: "Cotonou 5" }),
+      ).rejects.toThrow("La zone sanitaire choisie n'appartient pas au département indiqué");
+      expect(ifu.verifier).not.toHaveBeenCalled();
+      expect(prisma.organisation.create).not.toHaveBeenCalled();
+    });
 
     it("rejette un IFU introuvable à la DGI, sans rien créer", async () => {
       prisma.organisation.findUnique.mockResolvedValue(null);
